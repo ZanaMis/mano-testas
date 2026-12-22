@@ -109,7 +109,15 @@
     </div>
 
     <div id="testoEkranas" class="paslepta">
-        <h2 id="klausimoNumeris"></h2>
+    <h2 id="klausimoNumeris"></h2>
+        <div id="laikmatis" style="
+            font-size: 24px;
+            font-weight: bold;
+            color: #315da8;
+            margin: 15px 0;
+        ">
+            Likęs laikas: 60:00
+        </div>
 
         <div id="progresoFonas">
             <div id="progresoJuosta"></div>
@@ -1925,6 +1933,8 @@ let statistika = {
 let testoKlausimai = [];
 let dabartinisKlausimas = 0;
 let pasirinktiAtsakymai = [];
+let testoPabaigosLaikas = 0;
+let laikmacioIntervalas = null;
 
 
 // Įkeliame anksčiau išsaugotus duomenis
@@ -2096,6 +2106,34 @@ function sudarytiTesta() {
 // TESTO PRADŽIA
 // ======================================
 
+function paleistiLaikmati() {
+    clearInterval(laikmacioIntervalas);
+
+    testoPabaigosLaikas = Date.now() + 60 * 60 * 1000;
+
+    function atnaujintiLaika() {
+        const liko = Math.max(0, Math.ceil(
+            (testoPabaigosLaikas - Date.now()) / 1000
+        ));
+
+        const minutes = Math.floor(liko / 60);
+        const sekundes = liko % 60;
+
+        document.getElementById("laikmatis").textContent =
+            "Likęs laikas: " +
+            String(minutes).padStart(2, "0") + ":" +
+            String(sekundes).padStart(2, "0");
+
+        if (liko <= 0) {
+            clearInterval(laikmacioIntervalas);
+            laikmacioIntervalas = null;
+            uzbaigtiTesta(true);
+        }
+    }
+
+    atnaujintiLaika();
+    laikmacioIntervalas = setInterval(atnaujintiLaika, 1000);
+}
 function pradetiTesta() {
 
     if (klausimai.length === 0) {
@@ -2111,6 +2149,8 @@ function pradetiTesta() {
     document.getElementById("pradziosEkranas").classList.add("paslepta");
     document.getElementById("rezultatuEkranas").classList.add("paslepta");
     document.getElementById("testoEkranas").classList.remove("paslepta");
+
+    paleistiLaikmati();
 
     rodytiKlausima();
 }
