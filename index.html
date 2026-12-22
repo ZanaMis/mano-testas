@@ -1,0 +1,2350 @@
+
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mano testas</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f3f7;
+            margin: 0;
+            padding: 20px;
+            color: #222;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px #00000012;
+        }
+
+        h1, h2 {
+            color: #244b83;
+        }
+
+        button {
+            background: #315da8;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 8px 5px 8px 0;
+        }
+
+        button:hover {
+            background: #24477f;
+        }
+
+        .answer {
+            display: block;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid #d5dbe5;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .answer:hover {
+            background: #f0f4fa;
+        }
+
+        .answer input {
+            margin-right: 10px;
+        }
+
+        #progresoFonas {
+            background: #e1e5ed;
+            height: 10px;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        #progresoJuosta {
+            background: #315da8;
+            height: 10px;
+            width: 0%;
+            border-radius: 10px;
+        }
+
+        .paslepta {
+            display: none;
+        }
+
+        .statistika {
+            background: #f1f4f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div id="pradziosEkranas">
+        <h1>Mano testas</h1>
+
+        <p>Sveiki atvykę į žinių patikrinimo testą!</p>
+
+        <div class="statistika">
+            <strong>Jūsų statistika</strong><br>
+            Atlikta testų: <span id="atliktuTestu">0</span><br>
+            Geriausias rezultatas: <span id="geriausiasRezultatas">0 %</span>
+        </div>
+
+        <button onclick="pradetiTesta()">Pradėti testą</button>
+        <button onclick="isvalytiStatistika()">Išvalyti statistiką</button>
+    </div>
+
+    <div id="testoEkranas" class="paslepta">
+        <h2 id="klausimoNumeris"></h2>
+
+        <div id="progresoFonas">
+            <div id="progresoJuosta"></div>
+        </div>
+
+        <p id="klausimoTekstas"></p>
+
+        <div id="atsakymuSarasas"></div>
+
+        <button onclick="kitasKlausimas()">Toliau</button>
+        <button onclick="uzbaigtiTesta()"
+            style="background-color: #b83232;">
+            Baigti testą
+        </button>
+    </div>
+
+    <div id="rezultatuEkranas" class="paslepta">
+        <h1>Testas baigtas!</h1>
+
+        <h2 id="galutinisRezultatas"></h2>
+
+        <p id="rezultatoPaaiskinimas"></p>
+
+        <button onclick="griztiPradzion()">Grįžti į pradžią</button>
+    </div>
+
+</div>
+
+<script>
+
+// ======================================
+// KLAUSIMŲ BANKAS
+// ======================================
+
+
+    const klausimai = [
+    {
+        "id": 1,
+        "klausimas": "Kokie gaisrinės saugos reikalavimai keliami Asg, Bsg kategorijų pagal sprogimo ir gaisro pavojų pastatams ir patalpoms?",
+        "atsakymai": [
+            "Į Asg, Bsg kategorijų pagal sprogimo ir gaisro pavojų pastatus ir patalpas užeiti pašaliniams asmenims draudžiama",
+            "Į Asg, Bsg kategorijų pagal sprogimo ir gaisro pavojų pastatus ir patalpas užeinantys darbuotojai turi būti apsirengę statinio elektros krūvio nekaupiančiais drabužiais",
+            "Į Asg, Bsg kategorijų pagal sprogimo ir gaisro pavojų pastatus ir patalpas motorinėms transporto priemonėms įvažiuoti draudžiama"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 2,
+        "klausimas": "Ar būtina apskaityti viršvalandžius, darbą švenčių ar poilsio dienomis, darbą naktį?",
+        "atsakymai": [
+            "Ne, jei dirbama nekintančiu darbo laiko režimu",
+            "Ne, jei dirbama kintančiu darbo laiko režimu",
+            "Taip, būtina"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 3,
+        "klausimas": "Ar gali būti naudojami perstumiamieji pastoliai?",
+        "atsakymai": [
+            "Negali, nes tai draudžia Darbo įrenginių naudojimo bendrieji nuostatai",
+            "Negali, kadangi tokie pastoliai nėra saugūs ir neužtikrina stabilumo dirbant aukštyje",
+            "Gali, tačiau jie turi būti apsaugoti nuo savaiminių poslinkių dirbant aukštyje"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 4,
+        "klausimas": "Kas vykdo Potencialiai pavojingų įrenginių valstybės registro tvarkymo įstaigos funkcijas?",
+        "atsakymai": [
+            "Technikos priežiūros tarnyba",
+            "Valstybinė energetikos inspekcija",
+            "Valstybinė darbo inspekcija"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 5,
+        "klausimas": "Nuo ko priklauso įrengiamų saugos ir sveikatos apsaugos ženklų ir(arba) garso signalą skleidžiančių įtaisų skaičius ir išdėstymas?",
+        "atsakymai": [
+            "Nuo įmonėje dirbančių darbuotojų skaičiaus",
+            "Nuo rizikos arba pavojaus laipsnio bei nuo ženklinamos teritorijos dydžio",
+            "Nuo įrengiamų ženklų dydžio ir formos"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 6,
+        "klausimas": "Ar visose darbo vietose darbuotojai privalo naudoti asmenines apsaugos priemones?",
+        "atsakymai": [
+            "Visose darbo vietose, kuriose darbuotojas būna darbo metu",
+            "Tose darbo vietose, kurios yra pažymėtos atitinkamais įpareigojančiais saugos ir sveikatos apsaugos ženklais",
+            "Tose darbo vietose, kurios yra pažymėtos įspėjamaisiais saugos ir sveikatos apsaugos ženklais"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 7,
+        "klausimas": "Darbdavys privalo užtikrinti gerą asmeninių apsaugos priemonių (AAP) veikimą ir tinkamą higieninę būklę, atlikdamas:",
+        "atsakymai": [
+            "Būtiną darbuotojų apklausą dėl AAP naudojimo",
+            "Būtiną priežiūrą, taisymą ir pakeitimą naujomis",
+            "AAP patikrą ne rečiau kaip vieną kartą per mėnesį"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 8,
+        "klausimas": "Kokioms įmonėms nuo 2013 metų yra numatytas reikalavimas turėti darbo medicinos gydytoją?",
+        "atsakymai": [
+            "Visoms įmonėms, kuriose dirba 500 ir daugiau darbuotojų",
+            "Įmonėms, kurių ekonominės veiklos rūšis nurodyta Įmonių darbuotojų saugos ir sveikatos tarnybų pavyzdinių nuostatų 1 priede bei turi 500 ir daugiau darbuotojų",
+            "Įmonėms, kurių ekonominės veiklos rūšis nurodyta Įmonių darbuotojų saugos ir sveikatos tarnybų pavyzdinių nuostatų 1, 2 prieduose bei turi 500 ir daugiau darbuotojų"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 9,
+        "klausimas": "Vadovaujantis Saugos eksploatuojant elektros įrenginius taisyklėmis kokiam maksimaliam laikotarpiui gali būti išduotas pavedimas darbų vykdymui?",
+        "atsakymai": [
+            "Ne ilgiau kaip 5 paroms",
+            "Ne ilgiau kaip 3 paroms",
+            "Ne ilgiau kaip vienai dienai"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 10,
+        "klausimas": "Darbuotojai, kurie atlieka griovimo darbus, kai statiniuose yra asbesto turinčių medžiagų, turi būti:",
+        "atsakymai": [
+            "Informuoti apie galimą pavojų sveikatai, atsirandantį dėl dulkių, kylančių iš asbesto ar asbesto turinčių medžiagų",
+            "Nušalinti nuo darbo",
+            "Jų sutikimu perkelti į kitą darbą"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 11,
+        "klausimas": "Kas yra „nuolatinė potencialiai pavojingų įrenginių priežiūra“?",
+        "atsakymai": [
+            "Įrenginių kasdieninis aptarnavimas, priežiūra, jų darbingumo užtikrinimas",
+            "Potencialiai pavojingų įrenginių priežiūros norminiuose teisės aktuose ir gamintojo pateiktuose šių įrenginių techniniuose dokumentuose nurodytas potencialiai pavojingų įrenginių savininkams privalomas nuolat atlikti šių įrenginių techninių parametrų tikrinimas, apžiūra, remontas ir kiti nurodyti veiksmai",
+            "Įrenginių techninės būklės tikrinimo įstaigos atliekama naudojamo įrenginio privalomoji apžiūra"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 12,
+        "klausimas": "Lengvas nelaimingas atsitikimas darbe, tai:",
+        "atsakymai": [
+            "Įvykis, kuris priskiriamas nelaimingų atsitikimų darbe kategorijai",
+            "Nelaimingas atsitikimas darbe, kuris nepriskiriamas sunkių ar mirtinų nelaimingų atsitikimų darbe kategorijai",
+            "Įvykis, dėl kurio darbuotojas netenka darbingumo nors vienai dienai"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 13,
+        "klausimas": "Kada darbo priemonės, iš jų darbo įrenginiai, prietaisai bei apsauginės sistemos ir atitinkami jungiamieji įtaisai gali būti pradėti naudoti potencialiai sprogioje aplinkoje?",
+        "atsakymai": [
+            "Kai darbo priemonės, iš jų darbo įrenginiai, prietaisai bei apsauginės sistemos ir atitinkami jungiamieji įtaisai turi atitikties deklaraciją",
+            "Kai darbo priemonės, iš jų darbo įrenginiai, prietaisai bei apsauginės sistemos ir atitinkami jungiamieji įtaisai paženklinti CE ženklu",
+            "Kai gamintojo pateiktuose jų naudojimo dokumentuose yra nurodyta, kad juos galima saugiai naudoti sprogioje aplinkoje"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 14,
+        "klausimas": "Kas užtikrina, kad darbuotojai įsidarbindami ir darbo metu įmonėje, įstaigoje, organizacijoje ar kitoje organizacinėje struktūroje gautų informaciją apie darbuotojų saugos ir sveikatos organizavimą joje, esančią ar galimą profesinę riziką parengtas priemones rizikai šalinti ir (ar) sumažinti?",
+        "atsakymai": [
+            "Padalinio vadovas",
+            "Darbdaviui atstovaujantis asmuo",
+            "Darbdavio įgaliotas asmuo"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 15,
+        "klausimas": "Kokių priemonių turi imtis darbdavys, jeigu darbe negalima įrengti specialių patalpų asmeninių apsaugos priemonių laikymui (pvz. - miško ruošos, miško plukdymo, geležinkelio ir jo objektų priežiūros, geologijos paieškų darbai)?",
+        "atsakymai": [
+            "Leisti asmenines apsaugos priemones darbuotojams laikyti savo namuose",
+            "Kiekvieną kartą po darbo surinkti asmenines apsaugos priemones iš darbuotojų ir išduoti prieš darbą",
+            "Leisti darbuotojams dirbti be asmeninių apsaugos priemonių"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 16,
+        "klausimas": "Nustatant psichosocialinių veiksnių riziką, analizuojami rizikos tyrimo rezultatai:",
+        "atsakymai": [
+            "Įvertinamas galimas poveikis darbuotojų sveikatai ir gerovei",
+            "Nustatomi psichosocialiniai veiksniai, keliantys stresą darbe",
+            "Abu atsakymai teisingi"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 17,
+        "klausimas": "Kokių atsargumo priemonių turi būti imamasi, jeigu darbo įrenginio, suprojektuoto nepalydimiems kroviniams kelti, operatorius negali matyti viso krovinio kelio tiesiogiai ar su papildoma įranga, suteikiančia būtiną informaciją?",
+        "atsakymai": [
+            "Darbo įrenginio operatorius turi būti specialiai apmokytas kelti krovinius tokiomis sąlygomis",
+            "Darbo įrenginio, naudojamo nepalydimiems kroviniams kelti, darbo zona turi būti atitverta, kad darbuotojai nepakliūtų į pavojingą zoną ir tokiu būdu užtikrinta jų sauga ir sveikata",
+            "Darbdaviui atstovaujantis asmuo privalo paskirti atsakingą asmenį, kuris turi palaikyti ryšį su darbo įrenginio operatoriumi ir tiksliai nukreipti krovinį"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 18,
+        "klausimas": "Ištyrus nelaimingą atsitikimą, nustatomas jo ryšys su darbu ir surašomas:",
+        "atsakymai": [
+            "N-1 formos nelaimingo atsitikimo pakeliui į darbą (iš darbo) aktas arba N-2 formos nelaimingo atsitikimo darbe aktas",
+            "N-1 formos nelaimingo atsitikimo darbe aktas arba N-2 formos nelaimingo atsitikimo pakeliui į darbą (iš darbo) aktas",
+            "ND formos nelaimingo atsitikimo darbe aktas arba NP formos nelaimingo atsitikimo pakeliui į darbą (iš darbo) aktas"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 19,
+        "klausimas": "Kam yra pavaldi įmonės darbuotojų saugos ir sveikatos tarnyba?",
+        "atsakymai": [
+            "Valstybinei darbo inspekcijai",
+            "Tai savarankiškas niekam nepavaldus padalinys, teikiantis informaciją darbdaviui ir Valstybinei darbo inspekcijai.",
+            "Darbdaviui atstovaujančiam asmeniui"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 20,
+        "klausimas": "Kokie reikalavimai keliami darbuotojams, dirbantiems vietose, kuriose gali susidaryti sprogi aplinka?",
+        "atsakymai": [
+            "Darbuotojai turi būti apmokyti apsaugos nuo sprogimo klausimais ir turi būti dirbama vadovaujantis nustatyta tvarka parengtomis raštiškomis instrukcijomis",
+            "Darbuotojai turi būti apmokyti dirbti su pavojingomis cheminėmis medžiagomis",
+            "Darbuotojai turi būti instruktuoti dirbti su sprogimą galinčiomis sukelti medžiagomis"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 21,
+        "klausimas": "Darbuotojas privalo, pasinaudojęs asmenine apsaugos priemone:",
+        "atsakymai": [
+            "Palikti ją darbo vietoje",
+            "Grąžinti ją į tam skirtą vietą",
+            "Parsinešti ją namo"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 22,
+        "klausimas": "Kokie saugos ir sveikatos privalomi minimalūs reikalavimai keliami esamose darbovietėse praustuvams ir dušams?",
+        "atsakymai": [
+            "Praustuvai ir dušai turi būti aprūpinti tekančiu šaltu vandeniu",
+            "Praustuvai turi būti aprūpinti tekančiu vandeniu (jei būtina - karštu vandeniu), o dušai – šaltu ir karštu vandeniu",
+            "Praustuvai ir dušai turi būti pagaminti Europos Sąjungoje ir turėti CE ženklą"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 23,
+        "klausimas": "Kur saugomi nelaimingų atsitikimų darbe aktai ir tyrimo medžiaga?",
+        "atsakymai": [
+            "Saugomi įmonėje, kurioje įvyko nelaimingas atsitikimas darbe.",
+            "Saugomi Lietuvos Respublikos socialinės apsaugos ir darbo ministerijoje.",
+            "Atiduodami saugoti nukentėjusiajam."
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 24,
+        "klausimas": "Įmonės darbuotojų saugos ir sveikatos komitetas sudaromas iš:",
+        "atsakymai": [
+            "Vienodo skaičiaus darbdaviui atstovaujančio asmens skirtų darbdavio atstovų ir iš darbuotojų atstovų saugai ir sveikatai",
+            "Vienodo skaičiaus darbdaviui atstovaujančio asmens skirtų darbdavio atstovų ir iš darbuotojų atstovų",
+            "Vienodo skaičiaus darbdavio atstovų ir darbuotojų saugos ir sveikatos tarnybos narių"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 25,
+        "klausimas": "Kaip Darbo kodekse apibrėžiama sąvoka ,,Darbo laiko režimas“?",
+        "atsakymai": [
+            "Darbo laiko normos paskirstymas per darbo dieną (pamainą), savaitę, mėnesį ar kitą apskaitinį laikotarpį, kuris negali viršyti 3 paeiliui einančių mėnesių",
+            "Darbo laiko norma per darbo dieną (pamainą), savaitę, mėnesį ar kitą apskaitinį laikotarpį, kuris negali viršyti 12 paeiliui einančių mėnesių",
+            "Darbo laiko normos paskirstymas per darbo dieną, savaitę, mėnesį ar kitą apskaitinį laikotarpį, kuris negali viršyti 4 paeiliui einančių mėnesių"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 26,
+        "klausimas": "Įmonėje, svarstant apsaugos nuo triukšmo klausimus, turi būti konsultuojami ir turi teisę dalyvauti:",
+        "atsakymai": [
+            "Viešų pirkimų tarnybos atstovai",
+            "Darbuotojai, darbuotojų atstovai saugai ir sveikatai",
+            "Šalies mokslo įstaigų atstovai"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 27,
+        "klausimas": "Kas yra II kategorijos elektrotechniniai darbai?",
+        "atsakymai": [
+            "Darbai, vykdomi ant arba arti įtampos turinčių dalių",
+            "Darbai, vykdomi atjungus įtampą",
+            "Darbai, vykdomi neatjungus įtampos, toli nuo įtampą turinčių dalių"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 28,
+        "klausimas": "Ar reikia profesinę riziką vertinti projektuojant ir įrengiant darbo vietas?",
+        "atsakymai": [
+            "Ne",
+            "Teisės aktai nereglamentuoja",
+            "Taip"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 29,
+        "klausimas": "Kokie vykdomi darbuotojų saugos ir sveikatos instruktavimai?",
+        "atsakymai": [
+            "Įvadinis, pirminis, papildomas, specialus",
+            "Pirminis, periodinis, tikslinis",
+            "Instruktavimų rūšys, periodiškumas, atvejai turi būti numatyti darbdavio patvirtintoje darbuotojų instruktavimo tvarkoje"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 30,
+        "klausimas": "Ar darbdaviui atstovaujantis asmuo gali pavesti įgyvendinti nelaimingų atsitikimų darbe ir profesinių ligų prevencines priemones darbdavio įgaliotiems asmenims?",
+        "atsakymai": [
+            "Ne",
+            "Teisės aktai nereglamentuoja",
+            "Taip"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 31,
+        "klausimas": "Kas tvirtina darbuotojų saugos ir sveikatos instrukcijas, pareigybių aprašymus?",
+        "atsakymai": [
+            "Darbdavys ar darbdaviui atstovaujantis asmuo",
+            "Darbdavio įgaliotas asmuo darbuotojų saugai ir sveikatai",
+            "Darbdavio įgaliotas asmuo"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 32,
+        "klausimas": "Vadovaujantis Darbuotojų, dirbančių potencialiai sprogioje aplinkoje, saugos nuostatais, kokiose įmonėse darbdavys turi užtikrinti, kad būtų parengtas Įmonės apsaugos nuo sprogimo dokumentas?",
+        "atsakymai": [
+            "Įmonėse, kurių veikla susijusi su sprogmenų arba chemiškai nepatvarių medžiagų gamyba, jų tvarkymu, naudojimu, saugojimu ir gabenimu.",
+            "Įmonėse, kuriose yra dujas deginančių prietaisų, kuriems taikomi reikalavimai, nustatyti Dujinį kurą deginančių prietaisų techniniame reglamente.",
+            "Įmonėse, kur darbo vietose gali susidaryti sprogi aplinka."
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 33,
+        "klausimas": "Steigiant darbovietes kokius reikalavimus turi atitikti vartai, skirti transporto priemonių eismui?",
+        "atsakymai": [
+            "Transporto priemonių eismui skirti vartai negali būti atveriami, jie turi būti pakeliami",
+            "Šalia kiekvienų vartų, skirtų transporto priemonių eismui, turi būti įrengtos durys pėstiesiems",
+            "Transporto priemonių eismui skirti vartai turi būti aiškiai paženklinti ženklais draudžiančiais pro juos vaikščioti pėstiesiems"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 34,
+        "klausimas": "Kokių įrenginių priežiūrai netaikomas Potencialiai pavojingų įrenginių priežiūros įstatymas?",
+        "atsakymai": [
+            "Įrenginių, sumontuotų ir naudojamų geležinkelių ar automobilių transporto priemonėse",
+            "Pramoginių įrenginių ir jų įrangos",
+            "Įrenginių, kurių priežiūra nustatyta Radiacinės saugos įstatyme"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 35,
+        "klausimas": "Kokiais atvejais gali būti nepažymėti įmonės teritorijoje esantys išoriniai nuolatinio judėjimo keliai?",
+        "atsakymai": [
+            "Kai įmonės teritorijoje yra paskirtas atsakingas asmuo, reguliuojantis transporto eismą",
+            "Kai įmonės teritorijoje esantys išoriniai nuolatinio judėjimo keliai atskiriami aptvarais arba šalia nutiestas šaligatvis",
+            "Kai įmonės teritorijoje darbuotojų ir lankytojų judėjimo srautas neviršija nustatyto statinio projektavimo sąlygose"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 36,
+        "klausimas": "Kas sudaro darbuotojų sąrašą, kurie numatomi siūlyti darbuotojų atstovais saugai ir sveikatai į įmonės darbuotojų saugos ir sveikatos komitetą?",
+        "atsakymai": [
+            "Darbuotojų atstovai konsultuodamiesi su įmonės darbuotojais",
+            "Darbdaviui atstovaujantis asmuo",
+            "Darbuotojų saugos ir sveikatos specialistas"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 37,
+        "klausimas": "Tuo atveju, kai darbuotojo sveikata nepatikrinama grafike nustatytu laiku dėl ne nuo darbuotojo priklausančių priežasčių, šis darbuotojas turi teisę:",
+        "atsakymai": [
+            "Būti aprūpintas asmeninės apsaugos priemonėmis",
+            "Atsisakyti dirbti dėl galimo pavojaus savo sveikatai",
+            "Pasitikrinti sveikatą po vienerių metų"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 38,
+        "klausimas": "Per kiek laiko turi būti ištirtos įtariamos lėtinės profesinės ligos priežastys?",
+        "atsakymai": [
+            "Per 30 darbo dienų",
+            "Lėtinių profesinių ligų tyrimo trukmę nustato VDI",
+            "Tyrimo trukmė nenustatyta"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 39,
+        "klausimas": "Kokius reikalavimus turi atitikti elektros instaliacijos įrengtose darbo vietose?",
+        "atsakymai": [
+            "Elektros instaliacijos turi būti įrengtos taip, kad darbuotojai, dirbantys su darbo įrenginiais, žinotų kur sumontuoti elektros įrenginiai ir galėtų esant reikalui juos įjungti arba išjungti",
+            "Elektros instaliacijos turi būti įrengtos taip, kad nekiltų gaisro arba sprogimo pavojaus; asmenys turi būti apsaugoti nuo nelaimingų atsitikimų pavojaus dėl tiesioginio ar netiesioginio kontakto su elektros instaliacija",
+            "Elektros instaliacijos turi būti įrengtos taip, kad įmonės darbuotojai aiškiai žinotų jų paskirtį, išdėstymą ir saugios eksploatacijos sąlygas"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 40,
+        "klausimas": "Ar įmonės darbuotojų saugos ir sveikatos komitetas, pagal kompetenciją, turi teisę nagrinėti kilusius nesutarimus tarp darbuotojo ir darbdaviui atstovaujančio asmens dėl darbuotojo atsisakymo dirbti?",
+        "atsakymai": [
+            "Taip, gavęs darbuotojo ar darbdaviui atstovaujančio asmens prašymą",
+            "Ne",
+            "Ne, tai tik VDI kompetencija"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 41,
+        "klausimas": "Kokiu būdu turi būti užtikrinta technologinių įrenginių apsauga nuo statinio elektros krūvio?",
+        "atsakymai": [
+            "Turi būti įžeminti tų technologinių įrenginių korpusai, prie kurių gali prisiliesti darbuotojai",
+            "Visų technologinių įrenginių korpusai turi būti įžeminti, išskyrus tuos įrenginius, kuriems naudojamos kitos apsaugos nuo statinio elektros krūvio priemonės",
+            "Visų technologinių įrenginių korpusai turi būti įžeminti, neatsižvelgiant į tai, ar naudojamos kitos apsaugos nuo statinio elektros krūvio priemonės"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 42,
+        "klausimas": "Ar gali potencialiai pavojingo įrenginio savininkas naudoti įrenginį pasibaigus įrenginio gamintojo nurodytam arba norminiuose teisės aktuose nustatytam įrenginio naudojimo laikui?",
+        "atsakymai": [
+            "Gali toliau naudoti, jeigu įrenginys yra tvarkingas ir nekelia pavojaus darbuotojų saugai ir sveikatai",
+            "Gali toliau naudoti tik atlikus nuodugnų techninės būklės tyrimą ir gavus įgaliotos įstaigos išvadą, kad įrenginys tinkamas naudoti",
+            "Negali toliau naudoti"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 43,
+        "klausimas": "Nuo ko priklauso sanitarinių įrenginių skaičius įmonėje?",
+        "atsakymai": [
+            "Sanitarinių įrenginių skaičius priklauso nuo įmonės technologinio proceso",
+            "Sanitarinių įrenginių skaičius priklauso nuo darbuotojų skaičiaus",
+            "Sanitarinių įrenginių skaičius priklauso nuo įmonėje taikomo darbo ir poilsio režimo"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 44,
+        "klausimas": "Kokia kalba turi būti pateikta darbuotojams informacija apie darbo įrenginio saugų naudojimą ar parengta rašytinė darbo įrenginio naudojimo instrukcija?",
+        "atsakymai": [
+            "Lietuvių kalba arba darbuotojams suprantama kalba",
+            "Kalba, kuria informaciją apie įrenginio saugų naudojimą yra pateikęs darbo įrenginio gamintojas",
+            "Valstybine kalba"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 45,
+        "klausimas": "Kokiais atvejais įmonėje skirti asmenį, atsakingą už elektros ūkį, nebūtina?",
+        "atsakymai": [
+            "Jei turimų žemosios įtampos elektros įrenginių leista naudoti galia yra ne didesnė kaip 50 kW esant trifaziam elektros įvadui",
+            "Jei turimų žemosios įtampos elektros įrenginių leista naudoti galia yra ne didesnė kaip 30 kW arba esant vienfaziam elektros įvadui",
+            "Jei turimų žemosios įtampos elektros įrenginių leista naudoti galia yra ne didesnė kaip 60 kW"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 46,
+        "klausimas": "Vaikų darbo laiko trukmė yra:",
+        "atsakymai": [
+            "Ne mokslo metų laiku, kai dirbama ne trumpiau kaip savaitę, – iki šešių valandų per dieną ir trisdešimt valandų per savaitę",
+            "Ne mokslo metų laiku, kai dirbama ne trumpiau kaip savaitę, – iki šešių valandų per dieną ir keturiasdešimt valandų per savaitę",
+            "Ne mokslo metų laiku, kai dirbama ne trumpiau kaip savaitę, – iki keturių valandų per dieną ir dvidešimt valandų per savaitę"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 47,
+        "klausimas": "Ar darbdavys, užtikrindamas darbuotojų saugą ir sveikatą darbovietėje turi pasirūpinti, kad uždarų patalpų darbovietėse dirbtinio vėdinimo įrenginiai būtų reguliariai valomi iki tinkamo higienos lygio?",
+        "atsakymai": [
+            "Taip, tai yra darbdavio pareiga",
+            "Ne, tai yra darbuotojų atsakomybė",
+            "Taip, jeigu to reikalauja darbuotojai"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 48,
+        "klausimas": "Tvarkant krovinius rankomis darbo aplinkos savybės gali padidinti riziką, ypač susižaloti nugarą, jei:",
+        "atsakymai": [
+            "Krovinio pakuotė yra nestandartinė",
+            "Darbo paviršiai yra tamsios spalvos",
+            "Grindų ar darbo vietos paviršius yra skirtingo aukščio ir kroviniu tenka manipuliuoti skirtinguose aukščiuose"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 49,
+        "klausimas": "Kaip turi būti žymimi judėjimo keliai įrengiant ir naudojant patalpas bei įrenginius, kai tai yra svarbu darbuotojų saugai užtikrinti?",
+        "atsakymai": [
+            "Atsižvelgiant į grindų spalvą, turi būti pažymėti aiškiai matomomis raudonomis ar juodomis ištisinėmis linijomis",
+            "Atsižvelgiant į grindų spalvą, turi būti pažymėti aiškiai matomomis baltomis ar geltonomis ištisinėmis linijomis",
+            "Turi būti pažymėti aiškiai matomomis raudonomis ištisinėmis arba punktyrinėmis linijomis"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 50,
+        "klausimas": "Įrašykite trūkstamus žodžius: \"Psichosocialinis veiksnys – veiksnys, kuris dėl darbo sąlygų, darbo reikalavimų, darbo organizavimo, darbo turinio, ............................... santykių sukelia darbuotojui psichinį stresą.\"",
+        "atsakymai": [
+            "Šeimos ar sutuoktinių",
+            "Visuomeninių ir tarpžinybinių",
+            "Darbuotojų tarpusavio ar darbdavio ir darbuotojo tarpusavio"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 51,
+        "klausimas": "Kada turi būti tikrinami šildymo įrenginiai gaisrinės saugos aspektu?",
+        "atsakymai": [
+            "Pagal gamintojo nurodymus",
+            "Prieš šildymo sezono pradžią",
+            "Kas 2 metus"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 52,
+        "klausimas": "Kokias pareigas privalo vykdyti darbuotojas, kuris darbo metu naudoja asmenines apsaugos priemones?",
+        "atsakymai": [
+            "Naudoti pagal paskirtį asmenines apsaugos priemones, rūpestingai prižiūrėti, laiku jas išskalbti, išvalyti",
+            "Rūpestingai prižiūrėti ir naudoti pagal paskirtį asmenines apsaugos priemones, laiku pranešti darbdaviui ar darbdavio įgaliotam asmeniui darbuotojų saugai ir sveikatai apie jų susidėvėjimą, užterštumą, netinkamumą naudoti",
+            "Rūpestingai prižiūrėti ir naudoti pagal paskirtį asmenines apsaugos priemones, laiku jas išskalbti, išvalyti, susidėvėjusias asmenines apsaugos priemones pakeisti naujomis"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 53,
+        "klausimas": "Kas gali instruktuoti darbuotojus darbo vietoje?",
+        "atsakymai": [
+            "Darbdaviui atstovaujantis asmuo ar jo paskirtas asmuo",
+            "Tik tiesioginis padalinio vadovas, turintis darbuotojų saugos ir sveikatos specialisto pažymėjimą",
+            "Tik darbuotojų saugos ir sveikatos specialistas"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 54,
+        "klausimas": "Ar nustatant, ar darbuotojo neveikia triukšmas, viršijantis ribinę ekspozicijos vertę, tikrasis (faktinis) triukšmo veikimas darbuotojui yra vertinamas atsižvelgiant į triukšmo veikimo sumažinimą, kai naudojamasi asmeninėmis klausos apsaugos priemonėmis?",
+        "atsakymai": [
+            "Taip",
+            "Ne",
+            "Asmeninių klausos apsaugos priemonių naudojimas tikrojo triukšmo veikimui įtakos neturi"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 55,
+        "klausimas": "Kokių veiksmų turi imtis darbdavys, jeigu statybvietėje yra pavojingos zonos, kuriose gali veikti (atsirasti) pavojingi ir/arba kenksmingi veiksniai?",
+        "atsakymai": [
+            "Tokios zonos turi būti aptvertos apsauginiais aptvarais, kad į jas negalėtų patekti darbuotojai",
+            "Tokios zonos turi būti paženklintos saugos ir sveikatos apsaugos ženklais",
+            "Tokios zonos turi būti aptvertos signaliniais aptvarais ir paženklintos saugos ir sveikatos apsaugos ženklais arba kitaip aiškiai pažymėtos"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 56,
+        "klausimas": "Kas yra “darbdaviui atstovaujantis asmuo” ?",
+        "atsakymai": [
+            "Įmonės, įstaigos, organizacijos vadovas",
+            "Įmonės padalinio vadovas, kuris įmonės vadovo pavedimu įgyvendina darbuotojų saugos ir sveikatos reikalavimus įmonėje",
+            "Įmonės, įstaigos, organizacijos ar kitos organizacinės struktūros vadovas, kuriam darbdavys pavedė įgyvendinti darbuotojų saugos ir sveikatos reikalavimus"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 57,
+        "klausimas": "Kada surašomas N-2 formos aktas asmeniui dėl nelaimingo atsitikimo, įvykusio darbuotojui esant tarnybinėje komandiruotėje?",
+        "atsakymai": [
+            "Vykdant darbdavio užduotį paskirties vietoje",
+            "Užduoties vykdymo vietovėje atliekant darbo pareigas",
+            "Pakeliui į užduoties vykdymo vietovę ir iš jos"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 58,
+        "klausimas": "Koks teisės aktas reglamentuoja profesinių ligų priežasčių tyrimą?",
+        "atsakymai": [
+            "Profesinių ligų nustatymo kriterijai",
+            "Profesinių ligų tyrimo ir apskaitos nuostatai",
+            "Profesinių ligų valstybės registro nuostatai"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 59,
+        "klausimas": "Kas, vadovaujantis Darbuotojų saugos ir sveikatos įstatymu, organizuoja profesinės rizikos vertinimą įmonėje?",
+        "atsakymai": [
+            "Darbdavio įgaliotas asmuo",
+            "Darbdaviui atstovaujantis asmuo arba jo pavedimu darbdavio įgaliotas asmuo",
+            "Darbdavio įgaliotas asmuo darbuotojų saugai ir sveikatai"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 60,
+        "klausimas": "Kas įrenginių priežiūros norminių aktų ir įrenginių techninių dokumentų nustatyta tvarka ir terminais patikrina potencialiai pavojingų įrenginių techninę būklę: po instaliavimo, prieš juos paleidžiant pirmą kartą į darbą, taip pat sumontavus naujoje vietoje ar vietovėje; periodiškai ir specialiai, susidarius išskirtinėms aplinkybėms (po avarijos, gamtos reiškinių poveikio, neįprastų ar ilgalaikių prastovų, modifikavimo)?",
+        "atsakymai": [
+            "Valstybinė energetikos inspekcija",
+            "Valstybinė darbo inspekcija",
+            "Akredituotoji potencialiai pavojingų įrenginių techninės būklės tikrinimo įstaiga"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 61,
+        "klausimas": "Kas yra svarbu parenkant asmenines apsaugos priemones?",
+        "atsakymai": [
+            "Apibrėžti, kokios savybės privalomos asmeninei apsaugos priemonei tam, kad ji apsaugotų nuo nustatytų rizikos veiksnių ir (ar) pavojų, taip pat atsižvelgti ir į rizikos veiksnius, kuriuos gali sukelti pati apsaugos priemonė",
+            "Apibrėžti, kokios savybės privalomos asmeninei apsaugos priemonei tam, kad ji padėtų darbuotojams atlikti jiems pavestas užduotis",
+            "Apibrėžti, kokios savybės privalomos asmeninei apsaugos priemonei tam, kad ją galima būtų ilgą laiką naudoti ir ji užtikrintų efektyvų darbą"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 62,
+        "klausimas": "Kokiems produktams netaikomas Techninis reglamentas „Mašinų sauga“?",
+        "atsakymai": [
+            "Mašinoms",
+            "Informacinių technologijų įrangai",
+            "Kėlimo reikmenims"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 63,
+        "klausimas": "Kokias atvejais šaukiami neeiliniai įmonės darbuotojų saugos ir sveikatos komiteto (toliau – komitetas) posėdžiai?",
+        "atsakymai": [
+            "Įvykus nelaimingam atsitikimui įmonėje",
+            "Įvykus mirtinam, sunkiam, grupiniam nelaimingam atsitikimui darbe, pasireiškus ūmiai profesinei ligai, įvykus avarijai ar gaisrui",
+            "Pasiūlius komiteto sekretoriui"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 64,
+        "klausimas": "Ar gali du ar daugiau darbo įrenginių, naudojamų nepalydimiems kroviniams kelti, būti sumontuojami ar pastatomi taip, kad jų darbo zonos sutaptų?",
+        "atsakymai": [
+            "Gali, tačiau turi būti imtasi tinkamų priemonių, padedančių išvengti krovinių ir (arba) pačių darbo įrenginių dalių susidūrimo",
+            "Negali, darbo įrenginiai, naudojami nepalydimiems kroviniams kelti, turi būti sumontuojami ar pastatomi taip, kad jų darbo zonos nesutaptų",
+            "Gali, jeigu operatoriai, valdantys darbo įrenginius, naudojamus nepalydimiems kroviniams kelti, mato vienas kitą"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 65,
+        "klausimas": "Kokius reikalavimus turi atitikti permatomos ir šviesą praleidžiančios sienos bei stiklinės pertvaros, esančios patalpose arti darbo vietų ir judėjimo kelių steigiamose darbovietėse?",
+        "atsakymai": [
+            "Negali būti įrengiamos gamybinėse patalpose, kur naudojami įvairūs įrenginiai ir dėl permatomų ir šviesą praleidžiančių sienų bei stiklinių pertvarų gali kilti papildomas pavojus darbuotojų saugai ir sveikatai",
+            "Turi būti ryškiai pažymėtos ir pagamintos iš saugios medžiagos arba įrengtos apsaugos, kad darbuotojai išvengtų sąlyčio su sienomis ar sužeidimų, jei tokios sienos sudužtų",
+            "Negali būti įrengiamos patalpose kur juda vidaus transportas, kuris gali pažeisti tokias sienas bei pertvaras ir dėl to nukentėti darbuotojai"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 66,
+        "klausimas": "Kokia yra nelaimingų atsitikimų darbe ir profesinių ligų socialinio draudimo įstatymo paskirtis?",
+        "atsakymai": [
+            "Asmenų, kurie draudžiami nelaimingų atsitikimų darbe ir profesinių ligų socialinio draudimo įstatymu, teises į šio draudimo išmokas, išmokų skyrimo, apskaičiavimo ir mokėjimo sąlygas",
+            "Abu atsakymai teisingi",
+            "Nustatyti nelaimingų atsitikimų darbe, pakeliui į darbą ar iš darbo ir profesinių ligų socialinio draudimo santykius, asmenų, kurie draudžiami šios rūšies socialiniu draudimu, kategorijas"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 67,
+        "klausimas": "Prieš atlikdamas cheminių veiksnių rizikos vertinimą darbo vietose, vadovaujantis Darbuotojų apsaugos nuo cheminių veiksnių darbe nuostatais, ką pirmiausiai nustatyti privalo darbdavys?",
+        "atsakymai": [
+            "Ar darbo vietose yra įrengta ventiliacija ir darbo vietos aprūpintos tinkamomis apsaugos nuo sprogimo priemonėmis",
+            "Kokie pavojingi cheminiai veiksniai yra kiekvienoje darbo vietoje ir įvertinti jų keliamą riziką darbuotojų saugai ir sveikatai",
+            "Ar darbuotojai apmokyti saugiai dirbti ir gali dirbti savarankiškai nekeliant pavojaus sau ir kitiems darbuotojams"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 68,
+        "klausimas": "Ar fiziologinės pertraukos ir specialios pertraukos įtraukiamos į darbo laiką?",
+        "atsakymai": [
+            "Ne, nes tą laiką darbuotojas gali naudoti savo nuožiūra",
+            "Taip, jei jos neviršija 30 min",
+            "Bet kuriuo atveju įtraukiamos"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 69,
+        "klausimas": "Kokia įmonės darbuotojų saugos ir sveikatos komiteto veiklos forma?",
+        "atsakymai": [
+            "Teisės aktai nereglamentuoja",
+            "Bendravimas rašytine forma",
+            "Posėdžiai"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 70,
+        "klausimas": "Kas tiria įvykį darbe, dėl kurio sunkiai pakenkiama darbuotojo sveikatai ar darbuotojas miršta?",
+        "atsakymai": [
+            "Valstybinė darbo inspekcija, dalyvaujant darbdavio atstovui ir darbuotojų atstovui saugai ir sveikatai",
+            "Darbdaviui atstovaujančio asmens įsakymu ar kitu tvarkomuoju dokumentu patvirtinta dvišalė komisija",
+            "Valstybinės darbo inspekcijos institucija"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 71,
+        "klausimas": "Tiriant profesinių ligų priežastis, įmonių, kuriose dirba ar dirbo darbuotojas, vadovai ar įmonių vadovo įgalioti asmenys privalo pateikti duomenis apie:",
+        "atsakymai": [
+            "Darbuotojo atostogų grafiką",
+            "Darbuotojo atliekamus darbo procesus, atliktus privalomus sveikatos tikrinimus",
+            "Darbuotojo ligos ir nedarbingumo istoriją"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 72,
+        "klausimas": "Darbuotojai, kuriems darbe kyla rizika dėl triukšmo, turi būti:",
+        "atsakymai": [
+            "Jų sutikimu perkelti į kitą darbą",
+            "Apmokyti ir informuoti apie riziką, kurią kelia triukšmas",
+            "Nušalinti nuo darbo"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 73,
+        "klausimas": "Ar galima asmenis iki aštuoniolikos metų skirti pasyviam budėjimui ar pasyviam budėjimui namuose?",
+        "atsakymai": [
+            "Taip, galima",
+            "Taip, su tėvų sutikimu",
+            "Ne, negalima"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 74,
+        "klausimas": "Darbuotojų evakavimo planai iškabinami:",
+        "atsakymai": [
+            "Įmonės teritorijoje",
+            "Įmonės praėjimuose, laiptų aikštelėse",
+            "Įmonės ir jos padalinių gerai matomose vietose"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 75,
+        "klausimas": "Kurioms darbuotojų grupėms turi būti teikiama pirmenybė įgyvendinant prevencines priemones darbuotojų apsaugai nuo vibracijos keliamos rizikos, tose darbo vietose, kur jie gali būti veikiami vibracijos?",
+        "atsakymai": [
+            "Pirmiausiai teikiama pirmenybė tik jauniems asmenims ir nėščioms dirbančioms moterims",
+            "Jauniems asmenims, nėščioms, neseniai pagimdžiusioms, krūtimi maitinančioms moterims ir dirbantiems neįgaliesiems",
+            "Pensijinio amžiaus darbuotojams"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 76,
+        "klausimas": "Kas yra „profesinio poveikio ribinis dydis“ ?",
+        "atsakymai": [
+            "Cheminio veiksnio, jo metabolito arba poveikio indikatoriaus koncentracijos atitinkamoje biologinėje terpėje didžiausias leistinas dydis",
+            "Cheminio veiksnio darbuotojo kvėpavimo erdvėje vidutinės koncentracijos, išmatuotos per 8 valandų darbo pamainą ir 40 valandų darbo savaitę, didžiausias leistinas dydis",
+            "Cheminio veiksnio darbuotojo kvėpavimo zonos ore vidutinės koncentracijos, išmatuotos per standartizuotą tyrimo laikotarpį, didžiausias leistinas dydis"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 77,
+        "klausimas": "Apie visus įvykius darbe, dėl kurių darbuotojas mirė arba per kuriuos buvo sunkiai pakenkta darbuotojo sveikatai, darbdaviui atstovaujantis asmuo ar darbdavio įgaliotas asmuo nedelsdami privalo pranešti:",
+        "atsakymai": [
+            "Prokuratūrai ir visuomenės sveikatos centrui apskrityje",
+            "Atitinkamai teritorinei prokuratūrai ir Valstybinei darbo inspekcijai",
+            "Apylinkės prokuratūrai ir Valstybinės darbo inspekcijos inspektoriui"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 78,
+        "klausimas": "Ką turi užtikrinti darbdaviui atstovaujantis asmuo, dviejų darbdavių susitarimu pasiųsdamas darbuotoją laikinam darbui į kitą įmonę?",
+        "atsakymai": [
+            "Kad darbuotojas būtų papildomai apdraustas nuo nelaimingų atsitikimų darbo vietoje",
+            "Kad darbuotojui vadovautų darbdavio paskirtas asmuo ir užtikrintų, kad nekiltų darbuotojui pavojus",
+            "Kad darbuotojas būtų instruktuotas saugos ir sveikatos klausimais toje įmonėje į kurią jis siunčiamas laikinam darbui"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 79,
+        "klausimas": "Įmonėje krovinių kėlimui naudojamas kėlimo įrenginys (talė), kurio keliamoji galia 0,5 t. Ar darbdavys, turintis tokį įrenginį, privalo jį registruoti Potencialiai pavojingų įrenginių registre?",
+        "atsakymai": [
+            "Taip, jeigu kėlimo įrenginio naudojimo trukmė yra daugiau kaip 20 darbo valandų per savaitę",
+            "Taip",
+            "Ne"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 80,
+        "klausimas": "Koks įstatymas nustato Lietuvos Respublikos valstybinės darbo inspekcijos uždavinius, funkcijas, struktūrą, inspektorių teises, pareigas, atsakomybę, inspektavimų tvarką?",
+        "atsakymai": [
+            "Lietuvos Respublikos valstybinės darbo inspekcijos įstatymas",
+            "Lietuvos Respublikos darbo įstatymas",
+            "Lietuvos Respublikos Konstitucija"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 81,
+        "klausimas": "Darbdavys privalo užtikrinti, kad atitinkamais įpareigojančiais saugos ir sveikatos apsaugos ženklais pažymėtose darbo vietose būtų naudojamasi šiuose ženkluose nurodytomis:",
+        "atsakymai": [
+            "kolektyvinėmis apsaugos priemonėmis",
+            "Darbo priemonėmis",
+            "Asmeninėmis apsaugos priemonėmis"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 82,
+        "klausimas": "Ar būtina įvertinti profesinę riziką visose darbo vietose?",
+        "atsakymai": [
+            "Ne",
+            "Teisės aktai nereglamentuoja",
+            "Taip"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 83,
+        "klausimas": "Kuri iš šių funkcijų, pagal kompetenciją, nepriklauso įmonės darbuotojų saugos ir sveikatos komitetui?",
+        "atsakymai": [
+            "Svarstyti darbuotojų saugos ir sveikatos būklę įmonėje, profesinės rizikos vertinimo rezultatus, nagrinėti darbdavio įgyvendinamas priemones darbuotojų saugai ir sveikatai užtikrinti",
+            "Tirti nelaimingus atsitikimus darbe, išskyrus tuos atvejus, kai įmonėje sužalojamas daugiau kaip vienas darbuotojas",
+            "Nagrinėti nelaimingų atsitikimų darbe ir profesinių ligų priežastis bei aplinkybes, parengti ir siūlyti darbdaviui atstovaujančiam asmeniui prevencines priemones nelaimingiems atsitikimams darbe bei profesinėms ligoms išvengti"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 84,
+        "klausimas": "Griovimo darbų, kai statiniuose yra asbesto turinčių medžiagų, plane turi būti pateikta informacija apie:",
+        "atsakymai": [
+            "Darbuotojų sveikatos stiprinimo programas ir jų įgyvendinimo organizavimą",
+            "Asbesto plaušelių koncentracijos ribinio dydžio apskaičiavimo metodikas",
+            "Metodus, kurie taikomi, kai dirbama su asbestu ar asbesto turinčiomis medžiagomis"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 85,
+        "klausimas": "Kas gali būti darbuotojų saugos ir sveikatos komiteto pirmininku?",
+        "atsakymai": [
+            "Tik įmonės vadovas",
+            "Darbuotojų saugos ir sveikatos specialistas",
+            "Darbdaviui atstovaujantis asmuo arba jo skirtas darbdavio atstovas komitete"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 86,
+        "klausimas": "Per kiek dienų, po įvykio, turi būti ištiriamas įvykis darbe ar nelaimingas atsitikimas pakeliui į darbą ar iš darbo, kai tyrimą atlieka darbdaviui atstovaujančio asmens įsakymu ar kitu tvarkomuoju dokumentu patvirtinta dvišalė komisija?",
+        "atsakymai": [
+            "Per 20 kalendorinių dienų",
+            "Per 20 darbo dienų",
+            "Per 10 darbo dienų"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 87,
+        "klausimas": "Sunkus nelaimingas atsitikimas darbe, tai:",
+        "atsakymai": [
+            "Įvykis, dėl kurio darbuotojas patiria traumą ir netenka darbingumo nors vienai dienai",
+            "Nelaimingas atsitikimas darbe, dėl kurio sunkiai pakenkiama darbuotojo sveikatai",
+            "Įvykis, kuris nepriskiriamas lengvų atsitikimų darbe kategorijai"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 88,
+        "klausimas": "Kaip Europos Socialinė Chartija įpareigoja valstybę užtikrinti darbuotojų teisę į apsaugą darbo sutarties nutraukimo atveju?",
+        "atsakymai": [
+            "Darbuotojai, kurių darbo sutartis buvo nutraukta be svarbios priežasties, turi teisę į atitinkamą kompensaciją arba kitus tinkamus atlyginimo būdus",
+            "Darbuotojai, kurių darbo sutartis buvo nutraukta be svarbios priežasties, turi teisę į grąžinimą į buvusį darbą",
+            "Darbuotojai, kurių darbo sutartis buvo nutraukta be svarbios priežasties, turi teisę į negautą darbo užmokestį, bet ne daugiau kaip už 6 mėnesius"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 89,
+        "klausimas": "Kokiu atstumu nuo statinių leidžiama kūrenti laužus?",
+        "atsakymai": [
+            "Ne arčiau kaip 30 m",
+            "Ne arčiau kaip 20 m",
+            "Ne arčiau kaip 15 m"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 90,
+        "klausimas": "Kai darbuotojai gali būti veikiami dulkių, kylančių iš asbesto ar iš asbesto turinčių medžiagų, darbdavys prieš pradėdamas su asbestu susijusius darbus:",
+        "atsakymai": [
+            "Pateikia pranešimą Lietuvos Respublikos valstybinės darbo inspekcijos teritoriniam skyriui",
+            "Pateikia pranešimą Valstybinei aplinkosaugos komisijai",
+            "Pateikia pranešimą Valstybinei teritorijų planavimo ir statybos inspekcijai prie Aplinkos apsaugos ministerijos"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 91,
+        "klausimas": "Kokie gaisrinės saugos reikalavimai keliami evakuacijos kryptį nurodantiems ženklams esantiems koridoriuose, laiptinėse ir ant evakuacijos keliuose esančių durų?",
+        "atsakymai": [
+            "Turi turėti šviesą atspindinčius elementus",
+            "Turi būti išdėstyti žmogaus akių lygyje",
+            "Turi būti išdėstyti taip, kad bent vienas būtų gerai matomas iš bet kurio evakuacijos kelio taško"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 92,
+        "klausimas": "Dirbant su krautuvu buvo prispaustas praeinantis darbuotojas. Ar teisės aktai reglamentuoja darbuotojų vaikščiojimą savaeigių įrenginių veikimo zonoje?",
+        "atsakymai": [
+            "Gali reglamentuoti tik gamintojo parengta saugaus naudojimosi darbo įrenginiu instrukcija",
+            "Reglamentuoja Darbo įrenginių naudojimo bendrieji nuostatai",
+            "Nereglamentuoja"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 93,
+        "klausimas": "Kokias atvejais turi būti paskirtas statinio statybos saugos ir sveikatos darbe koordinatorius?",
+        "atsakymai": [
+            "Kai statinį statant naudojami potencialiai pavojingi įrenginiai",
+            "Kai statinį statant dalyvauja daugiau negu vienas rangovas",
+            "Kai to pareikalauja Valstybinės darbo inspekcijos inspektorius"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 94,
+        "klausimas": "Įrašykite trūkstama skaičių ir žodžius: „Įvykio darbe, nelaimingo atsitikimo pakeliui į darbą ar iš darbo, kuriam ištirti būtini duomenys iš ikiteisminio tyrimo institucijų ar teismo medicinos įstaigų, tyrimas turi būti baigtas .................nuo duomenų iš šių institucijų gavimo.\"",
+        "atsakymai": [
+            "Per 10 kalendorinių dienų",
+            "Per 15 darbo dienų",
+            "Per 10 darbo dienų"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 95,
+        "klausimas": "Iškilus pavojui įmonėje ar įmonės padalinyje, ar gali darbdaviui atstovaujantis asmuo, darbdavio įgalioti asmenys pasitelkti įmonės darbuotojų saugos ir sveikatos tarnybą (specialistus) likviduoti pavojų, kol įmonei bus suteikta išorės tarnybų pagalba?",
+        "atsakymai": [
+            "Taip, Darbuotojų saugos ir sveikatos įstatyme tai numatyta",
+            "Taip, jeigu likviduojant pavojų kartu dalyvauja ir darbuotojų atstovai saugai ir sveikatai",
+            "Ne, tam tikslui pasitelkiami tik specialiai apmokyti įmonės darbuotojai"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 96,
+        "klausimas": "Ar laivo įgulos nariai, prieš pradėdami dirbti laive, privalo būti apmokyti saugiai dirbti ir naudoti darbo įrenginius ir priemones?",
+        "atsakymai": [
+            "Taip, privalo",
+            "Sprendžia darbdavys, atsižvelgdamas į darbuotojų turimą kvalifikaciją",
+            "Teisės aktai to nereglamentuoja"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 97,
+        "klausimas": "Kaip tiriama darbo poza sėdint?",
+        "atsakymai": [
+            "Nustatoma pagal techninę dokumentaciją",
+            "Nustatoma darbuotojo kaklo, rankų, nugaros, klubų, kojų padėtis darbo metu",
+            "Nustatomas darbo kėdės aukštis ir plotis"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 98,
+        "klausimas": "Ar slaugytojai, dirbančiai šeimos gydytojo kabinete ir slaugytojai, dirbančiai ligoninės operacinėje turi būti išduodamos tokios pat (vienodos), t.y. to paties tipo asmeninės apsaugos priemonės?",
+        "atsakymai": [
+            "Taip, nes jų profesija yra ta pati ir asmeninių apsaugos priemonės išduodamos vadovaujantis profesijų klasifikatoriumi",
+            "Taip, nes slaugytojos pareigybės aprašyme yra nurodoma, kokios asmeninės apsaugos priemonės išduodamos",
+            "Ne, kadangi jos dirba skirtingose darbo aplinkose, todėl asmeninės apsaugos priemonės yra parenkamos įvertinus darbo aplinkos rizikos veiksnių keliamus ir kitus pavojus"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 99,
+        "klausimas": "Kuriam laikui sudaroma Lietuvos Respublikos trišalė taryba?",
+        "atsakymai": [
+            "4 metų kadencijai",
+            "Neribotam laikui",
+            "10 metų kadencijai"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 100,
+        "klausimas": "Darbo laiko režimo rūšys:",
+        "atsakymai": [
+            "nekintanti darbo dienos (pamainos) trukmė ir darbo dienų per savaitę skaičius; suminė darbo laiko apskaita; lankstus darbo grafikas; suskaidytos darbo dienos laiko režimas; individualus darbo laiko režimas",
+            "kintanti darbo dienos (pamainos) trukmė ir kintantis darbo dienų per savaitę skaičius; suminis darbo laikas; lankstus darbas; suskaidytas darbo laiko režimas; individualus režimas",
+            "abu variantai teisingi"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 101,
+        "klausimas": "Kokie specialūs reikalavimai keliami darbovietėms lauke?",
+        "atsakymai": [
+            "Darbo vietos lauke pagal galimybes turi būti įrengtos taip, kad darbuotojai nebūtų veikiami kenksmingų aplinkos veiksnių (triukšmo, dujų, garų ar dulkių)",
+            "Darbo vietos lauke pagal galimybes turi būti įrengtos taip, kad darbuotojai turėtų pakankamai erdvės saugiai judėti",
+            "Darbo vietos lauke turi būti įrengtos taip, kad darbuotojų sauga ir sveikata būtų užtikrinama tik kolektyvinėmis saugos priemonėmis"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 102,
+        "klausimas": "Kas yra „įspėjamasis saugos ir sveikatos apsaugos ženklas“ ?",
+        "atsakymai": [
+            "Ženklas, kuris įspėja apie riziką arba pavojų saugai ir sveikatai",
+            "Ženklas, draudžiantis elgtis taip, kad kiltų pavojus saugai ir sveikatai",
+            "Ženklas, kuris nustato privalomą elgesį"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 103,
+        "klausimas": "Įmonėje, kurios ekonominės veiklos rūšis, nurodyta Įmonių darbuotojų saugos ir sveikatos tarnybų pavyzdinių nuostatų 1 priede, dirba 10 darbuotojų. Ar gali darbdavys pats atlikti įmonės darbuotojų saugos ir sveikatos tarnybos funkcijas?",
+        "atsakymai": [
+            "Gali",
+            "Negali, nes norint atlikti pačiam darbdaviui darbuotojų saugos ir sveikatos tarnybos funkcijas, darbuotojų skaičius turi neviršyti 9",
+            "Gali atlikti pats arba pavesti atlikti darbdavio įgaliotam asmeniui darbuotojų saugai ir sveikatai"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 104,
+        "klausimas": "Kokia yra viršutinė triukšmo ekspozicijos vertė?",
+        "atsakymai": [
+            "80 dB(A)",
+            "87 dB(A)",
+            "85 dB(A)"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 105,
+        "klausimas": "Kada potencialiai pavojingi darbo įrenginiai turi būti specialiai tikrinami?",
+        "atsakymai": [
+            "Naujam darbuotojui pradedant darbą su įrenginiu",
+            "Kiekvieną kartą, kai susiklosto išskirtinės aplinkybės, kurios gali sukelti pavojų saugiai naudoti įrenginį (po avarijos, gamtos reiškinių poveikio, neįprastų ar ilgalaikių prastovų, įrenginių modifikavimo)",
+            "Jeigu nėra įrenginio naudojimo instrukcijos"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 106,
+        "klausimas": "Kokie reikalavimai keliami darbuotojams, valdantiems mobilius savaeigius darbo įrenginius, vadovaujantis Darbo įrenginių naudojimo bendraisiais nuostatais?",
+        "atsakymai": [
+            "Privalo valdyti tik tie darbuotojai, kurie turi B kategorijos vairuotojo teises",
+            "Privalo valdyti tik tie darbuotojai, kurie yra apmokyti licencijuotose įstaigose valdyti potencialiai pavojingus įrenginius",
+            "Privalo valdyti tik tie darbuotojai, kurie buvo apmokyti saugiai valdyti tokius įrenginius"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 107,
+        "klausimas": "Kas praneša darbuotojui apie jo sveikatos patikrinimo rezultatus, kai patikrinus sveikatą nustatoma, kad jo klausa yra pažeista ar yra neigiamų jo klausai poveikio požymių, kurie (pagal darbo medicinos gydytojo arba gydytojo otolaringologo išvadą) atsirado dėl triukšmo veikimo?",
+        "atsakymai": [
+            "Gydytojas, tikrinęs darbuotojo sveikatą, ar įmonės darbuotojų saugos ir sveikatos tarnybos specialistas",
+            "Darbdavys",
+            "Darbuotojų saugos ir sveikatos komiteto atstovai"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 108,
+        "klausimas": "Naudojant įrenginius laikinam darbui aukštyje:",
+        "atsakymai": [
+            "Darbuotojai visais atvejais turi turėti aukštalipio kvalifikaciją",
+            "Pirmenybė turi būti teikiama asmeninėms apsauginėms priemonėms, bet ne kolektyvinėms apsauginėms priemonėms",
+            "Pirmenybė turi būti teikiama kolektyvinėms apsauginėms priemonėms, bet ne asmeninėms apsauginėms priemonėms"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 109,
+        "klausimas": "Dirbančio naktį darbuotojo darbo laikas vidutiniškai negali viršyti:",
+        "atsakymai": [
+            "8 valandų per darbo dieną (pamainą) per apskaitinį 3 mėnesių laikotarpį",
+            "8 valandų per darbo dieną (pamainą) per apskaitinį 1 mėnesio laikotarpį",
+            "12 valandų per darbo dieną (pamainą) per apskaitinį 3 mėnesių laikotarpį"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 110,
+        "klausimas": "Įrašykite trūkstamus žodžius: „Nepriimtina rizika – rizika, su kuria ....................., nesvarbu, kokia būtų su ja susijusios veiklos nauda.\"",
+        "atsakymai": [
+            "Galima taikstytis",
+            "Galima taikstytis išimtinais atvejais",
+            "Negalima taikstytis"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 111,
+        "klausimas": "Rizika, pagal Darbuotojų apsaugos nuo cheminių veiksnių darbe nuostatus, tai:",
+        "atsakymai": [
+            "Tikimybė būti sužeistam darbe nuo pavojingo fizinio rizikos veiksnio",
+            "Tikimybė, kad bus padaryta žala, naudojant cheminius veiksnius ar esant jų poveikiui",
+            "Tikimybė būti sužalotam nuo sprogimo"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 112,
+        "klausimas": "Kokie yra ligos išmokų susižalojus darbe, pakeliui į darbą ar iš darbo arba susirgus profesine liga apdraustųjų nelaimingų atsitikimų darbe ir profesinių ligų socialinio draudimo įstatymu mokėjimo šaltiniai?",
+        "atsakymai": [
+            "Ligos išmokos, susižalojus darbe, pakeliui į darbą ar iš darbo arba susirgus profesine liga, nuo pirmos iki septintos laikinojo nedarbingumo dienos mokamos iš darbdavio lėšų, vėliau mokamos iš Valstybinio socialinio draudimo fondo biudžeto nelaimingų atsitikimų darbe socialiniam draudimui skirtų lėšų",
+            "Ligos išmokos, susižalojus darbe, pakeliui į darbą ar iš darbo arba susirgus profesine liga, nuo pirmos laikinojo nedarbingumo dienos mokamos iš Valstybinio socialinio draudimo fondo biudžeto nelaimingų atsitikimų darbe socialiniam draudimui skirtų lėšų",
+            "Ligos išmokos, susižalojus darbe, pakeliui į darbą ar iš darbo arba susirgus profesine liga, nuo pirmos iki trečios laikinojo nedarbingumo dienos mokamos iš darbdavio lėšų, nuo ketvirtos laikino nedarbingumo dienos mokamos iš Valstybinio socialinio draudimo fondo biudžeto nelaimingų atsitikimų darbe socialiniam draudimui skirtų lėšų"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 113,
+        "klausimas": "Kas, vadovaujantis Darbuotojų saugos ir sveikatos įstatymu, organizuoja darbuotojų instruktavimą įmonėje ar įstaigoje?",
+        "atsakymai": [
+            "Įmonės darbuotojų saugos ir sveikatos tarnybos vadovas",
+            "Darbdavio įgaliotas asmuo darbuotojų saugai ir sveikatai",
+            "Darbdavys ar darbdaviui atstovaujantis asmuo, taip pat darbdavio įgaliotas asmuo, turintis darbdaviui atstovaujančio asmens pavedimą"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 114,
+        "klausimas": "Kokią bendrą poilsio dieną įtvirtina Darbo kodeksas?",
+        "atsakymai": [
+            "Šeštadienis ir sekmadienis",
+            "Sekmadienis",
+            "Neįtvirtina"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 115,
+        "klausimas": "Kuri teisės aktų nuostata teisinga dėl darbuotojų saugos ir sveikatos komiteto (toliau – Komitetas) steigimo?",
+        "atsakymai": [
+            "Darbuotojų saugos ir sveikatos komitetų bendrieji nuostatai rekomenduoja steigti Komitetą įmonėse, kuriose dirba daugiau kaip 50 darbuotojų ir profesinė rizika yra didesnė",
+            "Įmonėje Komitetas steigiamas, kai joje dirba 50 ar daugiau darbuotojų",
+            "Darbuotojų saugos ir sveikatos įstatyme numatyta, kad Komitetas steigiamas įmonėse, kurių ekonominės veiklos rūšys yra nurodytos Darbuotojų saugos ir sveikatos komitetų bendruosiuose nuostatuose, ir kuriose dirba daugiau kaip 50 darbuotojų"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 116,
+        "klausimas": "Kokią apsaugos nuo elektros kategoriją reikia turėti elektrotechnikos darbuotojui atliekančiam aukštos įtampos elektros įrenginiuose darbų vadovo funkcijas?",
+        "atsakymai": [
+            "AK apsaugos nuo elektros kategoriją",
+            "VK apsaugos nuo elektros kategoriją",
+            "PK apsaugos nuo elektros kategoriją"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 117,
+        "klausimas": "Darbdavio pareiga, įvykus incidentui ar avarijai, kurios pasekmė – galimai viršyti kancerogenų arba mutagenų ribiniai dydžiai:",
+        "atsakymai": [
+            "Informuoti Visuomenės sveikatos centrą",
+            "Informuoti darbuotojų atstovus saugai ir sveikatai",
+            "Kaip galima greičiau informuoti darbuotojus"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 118,
+        "klausimas": "Nustačius, kad viršijamos vibracijos kasdienio veikimo vertės darbo procese, įmonės vadovas:",
+        "atsakymai": [
+            "Informuoja Valstybinę darbo inspekciją",
+            "Organizuoja techninių, organizacinių ir kitų priemonių, skirtų mechaninės vibracijos veikimui ir jo keliamai rizikai kuo labiau sumažinti, parengimą ir įgyvendinimą",
+            "Informuoja teritorinę Valstybinės visuomenės sveikatos priežiūros tarnybos įstaigą"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 119,
+        "klausimas": "Kada turi būti naudojamos asmeninės apsaugos priemonės?",
+        "atsakymai": [
+            "Kai negalima išvengti rizikos arba pakankamai jos apriboti kolektyvinėmis apsaugos techninėmis priemonėmis, darbo organizavimo priemonėmis, metodais ar tvarka",
+            "Visada, kai darbuotojai dirba lauko sąlygomis",
+            "Visada, kai darbo vietose yra rizika darbuotojų saugai ir sveikatai"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 120,
+        "klausimas": "Privalomuosius darbo priemonių saugos reikalavimus bei jų atitikties įvertinimo procedūras nustato atitinkami:",
+        "atsakymai": [
+            "Techniniai reglamentai",
+            "Įstatymai",
+            "Nuostatai"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 121,
+        "klausimas": "Ar reikia atlikti statybvietėje naudojamų pastolių ir kopėčių periodinę apžiūrą?",
+        "atsakymai": [
+            "Naudojamus pastolius ir kopėčias darbuotojų saugos ir sveikatos koordinatorius turi apžiūrėti kartą per savaitę",
+            "Naudojamus pastolius ir kopėčias darbų vadovas turi apžiūrėti ne rečiau kaip kartą per 10 dienų",
+            "Teisės aktai naudojamų pastolių ir kopėčių periodinės apžiūros nereglamentuoja"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 122,
+        "klausimas": "Kokių priemonių reikia imtis, jeigu darbo įrenginyje yra dalys, kurių temperatūra yra aukšta arba labai žema?",
+        "atsakymai": [
+            "Darbuotojai turi būti aprūpinti asmeninėmis apsaugos priemonėmis apsaugančiomis nuo kontakto su tokio darbo įrenginio dalimis",
+            "Darbuotojai turi būti įspėti apie darbo įrenginio keliamą pavojų",
+            "Darbo įrenginio dalys turi būti apsaugotos, kad būtų išvengta pavojaus darbuotojams prisilietus ar per daug priartėjus prie jų"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 123,
+        "klausimas": "Kaip darbuotojas turi pasielgti su asmenine apsaugos priemone kai jis atleidžiamas iš darbo, perkeliamas į kitą darbą, pasibaigus darbo sezonui?",
+        "atsakymai": [
+            "Asmeninė apsaugos priemonė yra darbdavio nuosavybė, todėl ji turi būti grąžinta",
+            "Darbuotojas, kuris dirbo su asmenine apsaugos priemone, turi teisę pasilikti ją sau",
+            "Asmeninės apsaugos priemonės iš principo yra skirtos asmeniniam naudojimui, todėl jos turi likti darbuotojui"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 124,
+        "klausimas": "Kas konsultuoja nelaimingų atsitikimų darbe tyrimo klausimais ir kontroliuoja Nelaimingų atsitikimų darbe tyrimo ir apskaitos nuostatų vykdymą įmonėse?",
+        "atsakymai": [
+            "Draudimo įstaiga",
+            "Prokuratūra",
+            "Valstybinė darbo inspekcija"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 125,
+        "klausimas": "Darbdavio atstovai į įmonės darbuotojų saugos ir sveikatos komitetą:",
+        "atsakymai": [
+            "Skiriami darbdaviui atstovaujančio asmens įsakymu įmonės (ar laivo) administracijos pareigūnai",
+            "Renkami įmonės darbuotojų kolektyvo susirinkime",
+            "Deleguojami darbuotojų atstovų"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 126,
+        "klausimas": "Ar gali darbdavys reikalauti, kad darbuotojas padengtų dalį išlaidų už darbo vietoje naudojamas asmenines apsaugos priemones?",
+        "atsakymai": [
+            "Gali, jeigu kolektyvinėje sutartyje nustatyta, kad darbuotojas padengia dalį išlaidų už tas asmeninės apsaugos priemones, kuriomis naudojasi ne vien darbo vietoje, arba asmeninės apsaugos priemonės susidėvėjo, buvo sugadintos ar dingo dėl darbuotojo kaltės",
+            "Gali, jeigu darbuotoją netenkina darbdavio išduotos asmeninės apsaugos priemonės ir jis įsigyja savo",
+            "Negali, kadangi Darbuotojų saugos ir sveikatos įstatymas įpareigoja darbdavį aprūpinti darbuotojus asmeninėmis apsaugos priemonėmis, jeigu kolektyvinės saugos priemonės nepakankamai apsaugo darbuotojus nuo rizikos"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 127,
+        "klausimas": "Kokiems produktams taikomas Techninis reglamentas „Mašinų sauga“?",
+        "atsakymai": [
+            "Geležinkelio transporto priemonėms",
+            "Saugos įrangai",
+            "Elektriniams varikliams"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 128,
+        "klausimas": "Ar tvarkant krovinius kyla rizika darbuotojo saugai ir sveikatai, jeigu jis dėvi netinkamus drabužius, avalynę ar kitus asmeninius daiktus?",
+        "atsakymai": [
+            "Teisės aktai šios rizikos nereglamentuoja",
+            "Taip",
+            "Dėl netinkamos darbuotojo aprangos rizika saugai ir sveikatai kilti negali"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 129,
+        "klausimas": "Ką reiškia šis saugos ir sveikatos apsaugos ženklas? (skritulio forma; balta piktograma mėlyname fone)",
+        "atsakymai": [
+            "Įspėjimas apie biologinį pavojų",
+            "Būtina naudoti apsauginį veido skydelį",
+            "Būtina naudoti kvėpavimo takų apsaugos priemones"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 130,
+        "klausimas": "Kas, nukentėjus darbuotojui dėl įvykio darbe, pateikia pažymą apie pakenkimo sveikatai sunkumą?",
+        "atsakymai": [
+            "Asmens sveikatos priežiūros įstaiga, kuri suteikė dėl įvykio darbe nukentėjusiam darbuotojui medicinos pagalbą arba kurioje jis gydomas",
+            "Asmens sveikatos priežiūros įstaiga, kurioje dėl įvykio darbe nukentėjęs darbuotojas yra prisirašęs",
+            "Valstybinio socialinio draudimo fondo valdybos teritorinis skyrius"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 131,
+        "klausimas": "Kokiu tikslu darbdavys skiria darbuotojų saugos ir sveikatos specialistą (-us) ar steigia darbuotojų saugos ir sveikatos tarnybą?",
+        "atsakymai": [
+            "Siekiant užtikrinti įmonės darbuotojų saugą ir sveikatą",
+            "Siekiant suteikti skubią medicininę pagalbą darbuotojams, įvykus nelaimingam atsitikimui",
+            "Siekiant įgyvendinti Lietuvos Respublikos darbuotojų saugos ir sveikatos įstatymo teisines nuostatas"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 132,
+        "klausimas": "Jeigu nėra galimybės nėščią darbuotoją perkelti į kitą darbą (darbo vietą), neturintį neigiamo poveikio jos ar būsimo kūdikio sveikatai:",
+        "atsakymai": [
+            "Jai skelbiama prastova ir jos metu mokamas jai priklausantis mėnesinis darbo užmokestis",
+            "Jai suteikiamos atostogos iki nėštumo ir gimdymo atostogų ir jų metu mokamas jai priklausantis mėnesinis darbo užmokestis",
+            "Jai suteikiamos nemokamos atostogos iki nėštumo ir gimdymo atostogų"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 133,
+        "klausimas": "Ar sveikatos priežiūros įstaigos išvada dėl neįgaliojo galimybės dirbti konkretų darbą privaloma darbdaviui?",
+        "atsakymai": [
+            "Privaloma",
+            "Tokia pažyma neišduodama",
+            "Neprivaloma"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 134,
+        "klausimas": "Vadovaujantis Darbuotojų apsaugos nuo kancerogenų ir mutagenų poveikio darbe nuostatais, kurio iš šių reikalavimų įgyvendinimą turi užtikrinti darbdavys?",
+        "atsakymai": [
+            "Pažymėti rizikos zonas atitinkamais saugos ir sveikatos ženklais, įskaitant ženklus “Nerūkyti”, tose vietose, kuriose darbuotojai yra arba gali būti veikiami kancerogenų arba mutagenų",
+            "Organizuoti darbą pagal paskyras-leidimus tose vietose, kuriose darbuotojai yra arba gali būti veikiami kancerogenų arba mutagenų",
+            "Į vietas, kuriose galimas kancerogenų arba mutagenų poveikis, darbuotojai turi patekti tik su specialiais leidimais"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 135,
+        "klausimas": "Darbuotojai, pajutę neigiamą darbo ar darbo aplinkos poveikį sveikatai, turi teisę:",
+        "atsakymai": [
+            "Kreiptis į darbdavį dėl papildomų atostogų",
+            "Pasiimti neapmokamų atostogų",
+            "Pasitikrinti sveikatą kitu laiku, negu nustatytas darbuotojų sveikatos patikrinimo grafike"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 136,
+        "klausimas": "Ar rengiant darbuotojų saugos ir sveikatos instrukcijas reikia vadovautis teisės aktais?",
+        "atsakymai": [
+            "Taip, visais atvejais",
+            "Ne, instrukcijose negali būti teisės aktų nuostatų",
+            "Taip, tais atvejais, kai teisės aktų reikalavimai aktualūs konkrečiai darbo vietai ir jų privaloma laikytis siekiant saugiai dirbti"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 137,
+        "klausimas": "Kokie apribojimai taikomi vaikų darbo laikui?",
+        "atsakymai": [
+            "Vaikų darbas rytais nuo šeštos iki septintos valandos prieš pamokas draudžiamas",
+            "Vaikų darbas nuo keturioliktos iki penkioliktos valandos po pamokų draudžiamas",
+            "Vaikų darbas draudžiamas nepraėjus valandai po pamokų laiko"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 138,
+        "klausimas": "Vadovaujantis Darbuotojų, dirbančių potencialiai sprogioje aplinkoje, saugos nuostatais, kas yra nurodoma Įmonės apsaugos nuo sprogimo dokumente?",
+        "atsakymai": [
+            "Kokios numatytos ir įgyvendinamos priemonės darbuotojų apsaugai nuo potencialaus sprogimo pavojaus užtikrinti",
+            "Kokios sprogios ir chemiškai nepatvarios cheminės medžiagos yra naudojamos įmonėje",
+            "Su kokiomis pavojingomis cheminėmis medžiagomis dirbama įmonėje"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 139,
+        "klausimas": "Už visų rūšių transporto priemonių saugaus eismo organizavimą įmonės teritorijoje atsako:",
+        "atsakymai": [
+            "Įmonės transporto skyrius",
+            "Darbdaviui atstovaujantis asmuo arba jo pavedimu darbdavio įgaliotas asmuo",
+            "Padalinio vadovas"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 140,
+        "klausimas": "Ką privalo daryti darbdavys, kai potencialiai pavojingo darbo įrenginio sauga priklauso nuo jo instaliavimo sąlygų?",
+        "atsakymai": [
+            "Kreiptis į įrenginio gamintoją, kad šis įvertintų ar įrenginys tinkamai instaliuotas prieš jį paleidžiant dirbti pirmą kartą, ir tokiu būdu įsitikinta, jog įrenginys instaliuotas teisingai ir veikia tinkamai",
+            "Kreiptis į įgaliotą potencialiai pavojingų įrenginių priežiūros įstaigą ir užtikrinti, kad įrenginys būtų patikrintas po instaliavimo prieš jį paleidžiant dirbti pirmą kartą, kad būtų įsitikinta, jog įrenginys instaliuotas teisingai ir veikia tinkamai",
+            "Sudaryti komisiją, kuri įvertintų ar įrenginys tinkamai instaliuotas prieš jį paleidžiant dirbti pirmą kartą, ir tokiu būdu įsitikinta, jog įrenginys instaliuotas teisingai ir veikia tinkamai"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 141,
+        "klausimas": "Ar darbdavys, darbuotojui įsidarbinant ir darbo metu, turi pateikti informaciją apie esančią ar galimą profesinę riziką, parengtas priemones rizikai šalinti ar išvengti?",
+        "atsakymai": [
+            "Taip, jis turi užtikrinti, kad tokia informacija būtų pateikta, nes tai yra viena iš darbdavio pareigų",
+            "Ne, nes tai nereglamentuoja darbuotojų saugos ir sveikatos teisės aktai, išskyrus tuos atvejus, kai yra numatyta kolektyvinėse sutartyse",
+            "Ne, nes tai nereglamentuoja darbuotojų saugos ir sveikatos teisės aktai, išskyrus tuos atvejus, kai darbuotojas siekia gauti tokios informacijos"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 142,
+        "klausimas": "Kaip turi elgtis darbuotojų saugos ir sveikatos specialistas, įgyvendindamas teisės aktuose nustatytas pareigas, kai darbuotojas (darbuotojai) neapmokytas saugiai dirbti?",
+        "atsakymai": [
+            "Siūlo struktūrinio padalinio vadovui stabdyti darbus",
+            "Tokiais atvejais privalo reikalauti, kad struktūrinio padalinio vadovas, darbdavio įgaliotas asmuo, darbdaviui atstovaujantis asmuo imtųsi reikiamų priemonių darbams sustabdyti",
+            "Reikalauja, kad padalinio vadovas darbuotojus instruktuotų papildomai iškilus realiai grėsmei darbuotojų gyvybei"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 143,
+        "klausimas": "Kokiu atstumu nuo šildymo prietaisų ir įrenginių turi būti laikomi dujų balionai?",
+        "atsakymai": [
+            "Turi būti laikomi ne mažesniu kaip 1 metro atstumu",
+            "Turi būti laikomi ne mažesniu kaip 0,5 metro atstumu",
+            "Turi būti laikomi ne mažesniu kaip 3 metrų atstumu"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 144,
+        "klausimas": "Kokiose vietose turėtų būti įrengiami vaizdiniai saugos ir sveikatos apsaugos ženklai?",
+        "atsakymai": [
+            "Pavojingose įmonės vietose, kuriose lankosi daugiau kaip 5 dirbantieji.",
+            "Prie įėjimo į pavojingą zoną, kur yra rizika arba kur kyla rizika, arba šalia pavojų keliančio objekto.",
+            "Pavojingose, silpnai apšviestose ir sunkiai prieinamose vietose."
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 145,
+        "klausimas": "Vadovaujantis Techninio reglamento „Mašinų sauga“ reikalavimais, kokia kalba turi būti pridedamos instrukcijos, jeigu gaminys pateikiamas Lietuvos Respublikos rinkai?",
+        "atsakymai": [
+            "Lietuvos Respublikos valstybine kalba",
+            "Naudotojui suprantama kalba",
+            "Viena iš Europos Sąjungos oficialių kalbų"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 146,
+        "klausimas": "Darbdavio paskirti darbuotojų saugos ir sveikatos specialistai turi būti tiesiogiai pavaldūs:",
+        "atsakymai": [
+            "Valstybinei darbo inspekcijai",
+            "Darbdavio įgaliotam asmeniui darbuotojų saugai ir sveikatai",
+            "Darbdaviui ar darbdaviui atstovaujančiam asmeniui"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 147,
+        "klausimas": "Vadovaujantis Bendraisiais saugių ir sveikų darbo sąlygų žvejybos laivuose nuostatais, kas privalo instruktuoti laivo įgulos narius apie pavojingus ir kenksmingus rizikos veiksnius žvejybos?",
+        "atsakymai": [
+            "Laivo kapitonas",
+            "Laivo kapitono padėjėjas",
+            "Laivo savininkas"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 148,
+        "klausimas": "Įmonės darbuotojų saugos ir sveikatos komiteto nutarimai:",
+        "atsakymai": [
+            "Galioja tuo atveju, kai gaunamas įmonės darbuotojų sutikimas",
+            "Yra privalomi vykdyti darbdaviui atstovaujančiam asmeniui",
+            "Yra rekomendacinio pobūdžio, išskyrus nutarimus, privalomus darbdaviui atstovaujančiam asmeniui dėl darbų sustabdymo teisės aktuose nustatytais atvejais"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 149,
+        "klausimas": "Darbuotojai gavo užduotį atlikti stogo (pastato aukštis 5,10 m) remonto darbus. Autokrautuvu bus užkeliamos šiltinimo medžiagos ant stogo, darbuotojai prieis arti stogo krašto priimti medžiagas. Ant stogo darbuotojams užlipti numatyta naudoti pristatomas tvarkingas kopėčias. Įvertindami rizikos veiksnius nurodykite kas turi būti užtikrinama organizuojant darbus?",
+        "atsakymai": [
+            "Darbuotojai turi būti apmokyti dirbti aukštalipio darbus, nes darbai vykdomi aukščiau kaip 5 m nuo žemės",
+            "Turi būti įrengtos kolektyvinės apsaugos nuo kritimo iš aukščio priemonės ir, jeigu jų nepakanka, darbuotojai aprūpinti asmeninėmis apsaugos priemonėmis",
+            "Turi būti darbuotojams išduoti kūno saugos aprašai, kuriuos privaloma dėvėti"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 150,
+        "klausimas": "Darbuotojas, dirbantis prie galandinimo staklių, nedėvi apsauginių akinių, kurie yra išduoti, motyvuodamas tuo, kad užsidėjęs juos nieko nemato, todėl akis apsaugo regėjimo akiniais, kuriuos pastoviai nešioja. Ką darbdavys turi daryti, kad užtikrintų darbuotojo saugą ir sveikatą?",
+        "atsakymai": [
+            "Teisės aktai nereglamentuoja",
+            "Darbdavys išdavė apsauginius akinius, todėl daugiau nieko daryti neprivalo",
+            "Darbdavys turi aprūpinti tokiais apsauginiais akiniais, kurie tinkami naudoti ant regėjimo stiprinimo akinių"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 151,
+        "klausimas": "Ar darbuotojų saugos ir sveikatos specialistas gali dalyvauti įmonės darbuotojų saugos ir sveikatos komiteto veikloje?",
+        "atsakymai": [
+            "Taip, gali, tai nustatyta pagal jų teises ir funkcijas, apibrėžtas Įmonės darbuotojų saugos ir sveikatos tarnybos pavyzdiniuose nuostatuose",
+            "Ne, tai prieštarauja Įmonės darbuotojų saugos ir sveikatos komiteto bendriesiems nuostatams",
+            "Tai teisės aktai nereglamentuoja"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 152,
+        "klausimas": "Mechaninė vibracija pagal jos poveikį skirstoma į:",
+        "atsakymai": [
+            "Vibracijos greitį ir vibracijos pagreitį",
+            "Oru sklindančią vibraciją ir konstrukcijomis sklindančią vibraciją",
+            "Rankas veikiančią vibraciją ir visą kūną veikiančią vibraciją"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 153,
+        "klausimas": "Kokiomis priemonėmis visų pirma darbdavys privalo stengtis užtikrinti darbuotojų saugą ir sveikatą darbo vietose, kur naudojamos pavojingos cheminės medžiagos bei preparatai ir biologinės medžiagos?",
+        "atsakymai": [
+            "Įrengdamas kolektyvines apsaugos priemones",
+            "Informuodamas darbuotojus apie pavojingus rizikos veiksnius ir apribodamas pašalinių darbuotojų patekimą į tokias darbo vietas",
+            "Aprūpindamas darbuotojus asmeninėmis apsaugos priemonėmis"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 154,
+        "klausimas": "Vykdant profesinės rizikos vertimą įmonėje, darbuotojų atstovas saugai ir sveikatai pareiškė norą dalyvauti vertinimo procese. Darbdavys sutiko, tačiau nusprendė, kad už tą laiką, kol šis darbuotojas dalyvaus profesinės rizikos vertinimo procese ir nevykdys tiesioginio savo darbo sulygto pagal darbo sutartį, nemokės vidutinio darbo užmokesčio. Ar teisingas darbdavio sprendimas?",
+        "atsakymai": [
+            "Taip",
+            "Ne, nes turi būti darbuotojų kolektyvo raštiškas sutikimas",
+            "Ne"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 155,
+        "klausimas": "Atostogos gali būti:",
+        "atsakymai": [
+            "Pusmetinės, ketvirčio, mėnesio",
+            "Kasmetinės, tikslinės, pailgintos, papildomos",
+            "Nemokamos"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 156,
+        "klausimas": "Kokius saugos ir sveikatos apsaugos ženklus galima naudoti kartu?",
+        "atsakymai": [
+            "Šviečiančius ženklus ir saugos spalvas",
+            "Šviečiančius ženklus ir garso signalus",
+            "Rankų ženklus ir vaizdinius ženklus"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 157,
+        "klausimas": "Kas turi teisę susipažinti su profesinės ligos priežasčių tyrimo medžiaga?",
+        "atsakymai": [
+            "Darbuotojas, kurio profesinė liga tiriama, tiriant profesinės ligos priežastis dalyvavę asmenys",
+            "Ligonių kasų atstovas",
+            "Šakos profesinės sąjungos atstovas"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 158,
+        "klausimas": "Kokių įrenginių priežiūrai netaikomas Potencialiai pavojingų įrenginių priežiūros įstatymas?",
+        "atsakymai": [
+            "Slėginių indų ir jų įrangos",
+            "Aukštos įtampos elektros įrenginių",
+            "Liftų ir jų įrangos"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 159,
+        "klausimas": "Esant kokioms sąlygoms darbo įrenginių, suprojektuotų nepalydimiems kroviniams kelti, naudojimas atvirame ore privalo būti nutrauktas?",
+        "atsakymai": [
+            "Pradėjus temti ir kai įrenginio operatorius negali matyti viso krovinio kelio tiesiogiai",
+            "Žiemos metu, kai lauko temperatūra nukrenta žemiau -10°C",
+            "Kai meteorologinės sąlygos pablogėja taip, kad kyla pavojus saugiai naudoti įrenginį ir atsiranda rizika darbuotojams, esantiems pavojingoje zonoje"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 160,
+        "klausimas": "Vadovaujantis Darbuotojų, dirbančių potencialiai sprogioje aplinkoje, saugos nuostatais, kokiais atvejais darbdavys turi užtikrinti, kad būtų parengtas Įmonės apsaugos nuo sprogimo dokumentas?",
+        "atsakymai": [
+            "Kada įmonėse veikla yra susijusi su sprogmenų arba chemiškai nepatvarių medžiagų gamyba, jų tvarkymu, naudojimu, saugojimu ir gabenimu",
+            "Kada įmonėje naudojami dujas deginantys prietaisai, kuriems taikomi reikalavimai, nustatyti Dujinį kurą deginančių prietaisų techniniame reglamente",
+            "Kada darbo vietose nustatoma ir įvertinama sprogimo rizika"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 161,
+        "klausimas": "Įmonės atskiro struktūrinio padalinio, esančio kitoje negu įmonė teritorijoje ar vietovėje, vadovo, kuris darbdaviui atstovaujančio asmens pavedimu ir jo kontroliuojamas įgyvendina reikiamas priemones, kad tokiame įmonės padalinyje sudarytų saugias ir sveikatai nekenksmingas darbo sąlygas, žinios iš darbuotojų saugos ir sveikatos srities tikrinamos tokia pat tvarka kaip:",
+        "atsakymai": [
+            "Darbuotojų saugos ir sveikatos specialisto",
+            "Darbuotojų atstovo",
+            "Darbdaviui atstovaujančio asmens"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 162,
+        "klausimas": "Darbuotojas, nukentėjęs dėl įvykio darbe, nelaimingo atsitikimo pakeliui į darbą ar iš darbo, jeigu pajėgia, taip pat asmuo, matęs įvykį arba jo pasekmes, privalo nedelsdamas apie tai pranešti:",
+        "atsakymai": [
+            "Nukentėjusio šeimai, darbuotojų specialistui",
+            "Padalinio vadovui, darbdaviui atstovaujančiam asmeniui, įmonės darbuotojų saugos ir sveikatos tarnybai arba darbuotojų saugos ir sveikatos specialistui",
+            "Valstybinei darbo inspekcijai"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 163,
+        "klausimas": "Krovinių tvarkymas rankomis – tai:",
+        "atsakymai": [
+            "Krovinio gabenimas ar laikymas, kai vienas ar daugiau darbuotojų kelia, leidžia žemyn, stumia, traukia, neša ar judina krovinį, kuris dėl jo savybių ar nepalankių ergonominių sąlygų kelia riziką darbuotojams, ypač susižeisti nugarą",
+            "Krovinių sudėjimas į stelažus, siekiant išvengti krovinių kritimo",
+            "Krovinių sandėliavimas prisilaikant saugaus krovinių sandėliavimo taisyklių"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 164,
+        "klausimas": "Įmonės gamybinėse patalpose naudojamas savaeigis mobilus vežimėlis pervežti pusgaminiams iš vienos darbo vietos į kitą. Darbo patalpos plotas didesnis negu 1000 m2 ir joje dirba daugiau kaip 30 darbuotojų. Ar reikia parengti eismo taisykles ir jų laikytis?",
+        "atsakymai": [
+            "Ne",
+            "Taip",
+            "Ne, nes eismo taisyklės reikalingos tik kai naudojami automobiliniai kranai"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 165,
+        "klausimas": "Kokiais darbo drabužiais turi būti aprūpinti darbuotojai, dirbantys vietose, kuriose gali susidaryti sprogi aplinka?",
+        "atsakymai": [
+            "Pasiūtais iš natūralaus (nesintetinio) audinio ir apsaugančiais nuo galimo sprogimo",
+            "Pasiūtais iš medžiagų, kurios nesukelia elektrostatinių iškrovų, dėl kurių gali užsiliepsnoti sprogi aplinka",
+            "Apsaugančiais nuo galimo sprogimo"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 166,
+        "klausimas": "Nelaimingo atsitikimo darbe tyrimo rezultatai surašomi N-2 formos akte, kai nelaimingas atsitikimas įvyksta darbuotojo darbo dienomis kelyje tarp darbovietės ir:",
+        "atsakymai": [
+            "Gyvenamosios vietos",
+            "Esant kitoje įmonėje, įspėjimo apie darbo sutarties nutraukimą laikotarpiu darbdavio suteiktu darbuotojui laisvu nuo darbo laiku ieškotis naujo darbo",
+            "Valgyklos įmonės patalpose ar jos teritorijoje asmens pertraukos pailsėti ir pavalgyti metu"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 167,
+        "klausimas": "Kada įmonėje įvedama suminė darbo laiko apskaita?",
+        "atsakymai": [
+            "Abu variantai teisingi",
+            "Gavus leidimą iš Valstybinės darbo inspekcijos",
+            "Esant būtinumui"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 168,
+        "klausimas": "Kokiais atvejais darbuotojams turi būti įrengtos atskiros spintelės kasdieniniams ir darbo drabužiams?",
+        "atsakymai": [
+            "Kai dirbama su pavojingomis medžiagomis, nešvarumais ar drėgmėje",
+            "Kai dirbama naudojant asmenines apsaugos priemones",
+            "Kai dirbama lauko sąlygomis"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 169,
+        "klausimas": "Darbuotojų saugos ir sveikatos instrukcijoje pateikiami nurodymai ir reikalavimai:",
+        "atsakymai": [
+            "Turi būti pritaikyti tipinei darbo vietai ar darbui",
+            "Turi būti pritaikyti konkrečiai įmonės darbo vietai, darbui ar gamybos procesui",
+            "Paremti tik teisės aktų nuostatomis"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 170,
+        "klausimas": "Kokios organizacinės priemonės turi būti taikomos vietose, kuriose gali susidaryti sprogi aplinka, vykdant pavojingus darbus, kurie gali kelti sprogimo pavojų?",
+        "atsakymai": [
+            "Turi būti taikoma leidimų dirbti tokius darbus sistema",
+            "Turi būti dirbama vadovaujantis nustatyta tvarka parengtomis raštiškomis instrukcijomis",
+            "Darbuotojai turi būti apmokyti apsaugos nuo sprogimo klausimais"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 171,
+        "klausimas": "Kokiomis asmeninėmis apsaugos priemonėmis darbdavys privalo aprūpinti darbuotoją, kurį vienu metu veikia daugiau kaip vienas rizikos veiksnys ir (ar) pavojus?",
+        "atsakymai": [
+            "Visomis reikiamomis asmeninėmis apsaugos priemonėmis, kurios būtų tarpusavyje suderintos ir garantuotų apsaugą nuo rizikos veiksnių ir (ar) pavojų",
+            "Asmeninėmis apsaugos priemonėmis, kurios garantuotų apsaugą nuo pavojingiausių rizikos veiksnių",
+            "Tokiu atveju darbuotojo sauga ir sveikata turi būti užtikrinama tik kolektyvinėmis saugos priemonėmis"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 172,
+        "klausimas": "Vadovaujantis Techninio reglamento „Mašinų sauga“ reikalavimais, kokie duomenys turi būti EB atitikties deklaracijoje?",
+        "atsakymai": [
+            "Gaminių išleistų į rinką kiekis",
+            "Gamintojo ir, jei reikia, jo įgalioto atstovo įmonės kodas",
+            "Gamintojo ir, jei reikia, jo įgalioto atstovo įmonės pavadinimas ir adresas"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 173,
+        "klausimas": "Kurią apsaugos nuo elektros kategoriją privalo turėti darbų vadovas dirbantis aukštosios įtampos elektros įrenginiuose?",
+        "atsakymai": [
+            "Pradinės kategorijos PK",
+            "Tik aukštos kategorijos AK",
+            "Vidurinės kategorijos VK"
+        ],
+        "teisingas": 1
+    },
+    {
+        "id": 174,
+        "klausimas": "Ar darbdavys turi informuoti kiekvieną darbuotoją apie po pareigą nedelsiant praneštii apie įvykį darbe ar nelaimingą atsitikimą pakeliui į darbą ar iš darbo?",
+        "atsakymai": [
+            "Taip",
+            "Tiesės aktai nereglamentuoja",
+            "Ne"
+        ],
+        "teisingas": 0
+    },
+    {
+        "id": 175,
+        "klausimas": "Kai darbuotojas atlieka savo darbo funkciją budėdamas, toks budėjimas yra:",
+        "atsakymai": [
+            "Pasyvus budėjimas",
+            "Budėjimas namuose",
+            "Aktyvus budėjimas"
+        ],
+        "teisingas": 2
+    },
+    {
+        "id": 176,
+        "klausimas": "Darbo tarybos rinkimuose gali dalyvauti ir balso teisę turi:",
+        "atsakymai": [
+            "Visi darbdavio darbuotojai, įskaitant darbdavį ir pagal įstatymus, įgaliojimus ar steigimo dokumentus jam atstovaujančius asmenis",
+            "Visi bent trijų nepertraukiamų mėnesių darbo santykius su darbdaviu turintys darbdavio darbuotojai, išskyrus darbdavys ir pagal įstatymus, įgaliojimus ar steigimo dokumentus jam atstovaujantys asmenys",
+            "Visi bent šešių nepertraukiamų mėnesių darbo santykius su darbdaviu turintys darbdavio darbuotojai, išskyrus darbdavys ir pagal įstatymus, įgaliojimus ar steigimo dokumentus jam atstovaujantys asmenys"
+        ],
+        "teisingas": 1
+    }
+];
+
+
+
+// ======================================
+// PROGRAMOS DUOMENYS
+// ======================================
+
+const saugojimoRaktas = "manoTestoStatistika";
+
+let statistika = {
+    atlikta: 0,
+    geriausias: 0,
+    klausimuIstorija: {}
+};
+
+let testoKlausimai = [];
+let dabartinisKlausimas = 0;
+let pasirinktiAtsakymai = [];
+
+
+// Įkeliame anksčiau išsaugotus duomenis
+
+function ikeltiStatistika() {
+    const issaugota = localStorage.getItem(saugojimoRaktas);
+
+    if (issaugota) {
+        try {
+            const duomenys = JSON.parse(issaugota);
+
+            statistika = {
+                atlikta: duomenys.atlikta || 0,
+                geriausias: duomenys.geriausias || 0,
+                klausimuIstorija: duomenys.klausimuIstorija || {}
+            };
+        } catch (klaida) {
+            console.log("Nepavyko įkelti statistikos.");
+        }
+    }
+}
+
+
+// Išsaugome duomenis
+
+function issaugotiStatistika() {
+    localStorage.setItem(
+        saugojimoRaktas,
+        JSON.stringify(statistika)
+    );
+}
+
+
+// ======================================
+// KLAUSIMŲ MAIŠYMAS
+// ======================================
+
+function sumaisyti(masyvas) {
+    const kopija = [...masyvas];
+
+    for (let i = kopija.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [kopija[i], kopija[j]] = [kopija[j], kopija[i]];
+    }
+
+    return kopija;
+}
+
+
+// Klausimų parinkimas pagal ankstesnius atsakymus
+
+function parinktiPagalSunkuma(masyvas, kiekis) {
+    const likusieji = [...masyvas];
+    const pasirinkti = [];
+
+    while (pasirinkti.length < kiekis && likusieji.length > 0) {
+
+        const svoriai = likusieji.map(klausimas => {
+            const istorija =
+                statistika.klausimuIstorija[klausimas.id] || {};
+
+            const neteisingi = istorija.neteisingi || 0;
+            const teisingi = istorija.teisingi || 0;
+
+            // Dažniau parenkame klausimus,
+            // į kuriuos buvo atsakyta neteisingai.
+
+            return Math.max(
+                0.5,
+                1 + neteisingi * 2 - teisingi * 0.25
+            );
+        });
+
+        const bendraSuma = svoriai.reduce((a, b) => a + b, 0);
+
+        let atsitiktinis = Math.random() * bendraSuma;
+        let pasirinktasIndeksas = 0;
+
+        for (let i = 0; i < svoriai.length; i++) {
+            atsitiktinis -= svoriai[i];
+
+            if (atsitiktinis <= 0) {
+                pasirinktasIndeksas = i;
+                break;
+            }
+        }
+
+        pasirinkti.push(likusieji[pasirinktasIndeksas]);
+        likusieji.splice(pasirinktasIndeksas, 1);
+    }
+
+    return pasirinkti;
+}
+
+
+// ======================================
+// TESTO SUDARYMAS
+// ======================================
+
+function sudarytiTesta() {
+
+    const testoDydis = Math.min(40, klausimai.length);
+
+    // Pirmasis testas – atsitiktiniai klausimai.
+
+    if (statistika.atlikta === 0) {
+        return sumaisyti(klausimai).slice(0, testoDydis);
+    }
+
+    // Atskirti dar nematyti ir jau matyti klausimai.
+
+    const nematyti = klausimai.filter(klausimas => {
+        return !statistika.klausimuIstorija[klausimas.id]?.matytas;
+    });
+
+    const matyti = klausimai.filter(klausimas => {
+        return statistika.klausimuIstorija[klausimas.id]?.matytas;
+    });
+
+    // Iki 10 naujų klausimų.
+
+    const naujuKiekis = Math.min(10, nematyti.length, testoDydis);
+
+    const naujiKlausimai = sumaisyti(nematyti)
+        .slice(0, naujuKiekis);
+
+    // Likusius parenkame iš anksčiau matytų.
+    // Neteisingai atsakyti klausimai turi didesnį svorį.
+
+    const reikiaMatytu = testoDydis - naujiKlausimai.length;
+
+    let seniKlausimai = parinktiPagalSunkuma(
+        matyti,
+        reikiaMatytu
+    );
+
+    // Jei banke dar nėra pakankamai matytų klausimų,
+    // papildome iš likusių nematytų.
+
+    if (naujiKlausimai.length + seniKlausimai.length < testoDydis) {
+
+        const jauPasirinktuId = new Set([
+            ...naujiKlausimai,
+            ...seniKlausimai
+        ].map(k => k.id));
+
+        const papildomi = klausimai.filter(k => {
+            return !jauPasirinktuId.has(k.id);
+        });
+
+        seniKlausimai = [
+            ...seniKlausimai,
+            ...sumaisyti(papildomi).slice(
+                0,
+                testoDydis - naujiKlausimai.length - seniKlausimai.length
+            )
+        ];
+    }
+
+    return sumaisyti([
+        ...naujiKlausimai,
+        ...seniKlausimai
+    ]);
+}
+
+
+// ======================================
+// TESTO PRADŽIA
+// ======================================
+
+function pradetiTesta() {
+
+    if (klausimai.length === 0) {
+        alert("Klausimų bankas tuščias.");
+        return;
+    }
+
+    testoKlausimai = sudarytiTesta();
+
+    dabartinisKlausimas = 0;
+    pasirinktiAtsakymai = [];
+
+    document.getElementById("pradziosEkranas").classList.add("paslepta");
+    document.getElementById("rezultatuEkranas").classList.add("paslepta");
+    document.getElementById("testoEkranas").classList.remove("paslepta");
+
+    rodytiKlausima();
+}
+
+
+// ======================================
+// KLAUSIMO RODYMAS
+// ======================================
+
+function rodytiKlausima() {
+
+    const klausimas = testoKlausimai[dabartinisKlausimas];
+
+    document.getElementById("klausimoNumeris").textContent =
+        "Klausimas " + (dabartinisKlausimas + 1) +
+        " iš " + testoKlausimai.length;
+
+    document.getElementById("klausimoTekstas").textContent =
+        klausimas.klausimas;
+
+    document.getElementById("progresoJuosta").style.width =
+        ((dabartinisKlausimas + 1) / testoKlausimai.length * 100) + "%";
+
+    const sarasas = document.getElementById("atsakymuSarasas");
+
+    sarasas.innerHTML = "";
+
+    // Atsakymus sumaišome, bet išsaugome,
+    // kuris iš jų yra teisingas.
+
+    let atsakymai = klausimas.atsakymai.map(function(tekstas, indeksas) {
+        return {
+            tekstas: tekstas,
+            teisingas: indeksas === klausimas.teisingas
+        };
+    });
+
+    atsakymai = sumaisyti(atsakymai);
+
+    atsakymai.forEach(function(atsakymas, indeksas) {
+
+        sarasas.innerHTML += `
+            <label class="answer">
+                <input type="radio" name="atsakymas"
+                    value="${atsakymas.teisingas ? 1 : 0}">
+                ${String.fromCharCode(65 + indeksas)}. ${atsakymas.tekstas}
+            </label>
+        `;
+    });
+
+    // Jei prie ankstesnio klausimo grįžtama,
+    // atkuriamas pasirinktas atsakymas.
+
+    if (pasirinktiAtsakymai[dabartinisKlausimas] !== undefined) {
+        const pasirinkimas = sarasas.querySelector(
+            `input[value="${pasirinktiAtsakymai[dabartinisKlausimas]}"]`
+        );
+
+        if (pasirinkimas) {
+            pasirinkimas.checked = true;
+        }
+    }
+}
+
+
+// ======================================
+// KITAS KLAUSIMAS
+// ======================================
+
+function kitasKlausimas() {
+
+    const pasirinkimas = document.querySelector(
+        'input[name="atsakymas"]:checked'
+    );
+
+    if (!pasirinkimas) {
+        alert("Prašome pasirinkti atsakymą.");
+        return;
+    }
+
+    pasirinktiAtsakymai[dabartinisKlausimas] =
+        Number(pasirinkimas.value);
+
+    if (dabartinisKlausimas < testoKlausimai.length - 1) {
+
+        dabartinisKlausimas++;
+
+        rodytiKlausima();
+
+    } else {
+
+        uzbaigtiTesta();
+    }
+}
+
+
+// ======================================
+// TESTO UŽBAIGIMAS IR ISTORIJOS IŠSAUGOJIMAS
+// ======================================
+
+
+function uzbaigtiTesta() {
+
+    if (!confirm("Ar tikrai norite baigti testą?")) {
+        return;
+    }
+
+    let teisingi = 0;
+    let atsakyti = 0;
+
+    testoKlausimai.forEach((klausimas, indeksas) => {
+
+        const atsakymas = pasirinktiAtsakymai[indeksas];
+
+        // Neatsakytų klausimų į istoriją neįtraukiame
+        if (atsakymas === undefined || atsakymas === null) {
+            return;
+        }
+
+        atsakyti++;
+
+        const teisingai = atsakymas === 1;
+
+        if (teisingai) {
+            teisingi++;
+        }
+
+        if (!statistika.klausimuIstorija[klausimas.id]) {
+            statistika.klausimuIstorija[klausimas.id] = {
+                matytas: false,
+                teisingi: 0,
+                neteisingi: 0
+            };
+        }
+
+        const istorija = statistika.klausimuIstorija[klausimas.id];
+
+        istorija.matytas = true;
+
+        if (teisingai) {
+            istorija.teisingi++;
+        } else {
+            istorija.neteisingi++;
+        }
+    });
+
+    const procentai = Math.round(
+        teisingi / testoKlausimai.length * 100
+    );
+
+    statistika.atlikta++;
+
+    if (procentai > statistika.geriausias) {
+        statistika.geriausias = procentai;
+    }
+
+    issaugotiStatistika();
+
+    document.getElementById("testoEkranas").classList.add("paslepta");
+    document.getElementById("rezultatuEkranas").classList.remove("paslepta");
+
+    document.getElementById("galutinisRezultatas").textContent =
+        teisingi + " iš " + testoKlausimai.length +
+        " teisingų atsakymų (" + procentai + " %)";
+
+    document.getElementById("rezultatoPaaiskinimas").textContent =
+        "Atsakyta į " + atsakyti + " klausimų. Neatsakyta į " +
+        (testoKlausimai.length - atsakyti) +
+        ". Testo rezultatas išsaugotas.";
+}
+
+
+
+// ======================================
+// GRĮŽIMAS Į PRADŽIĄ
+// ======================================
+
+function griztiPradzion() {
+
+    document.getElementById("rezultatuEkranas").classList.add("paslepta");
+    document.getElementById("pradziosEkranas").classList.remove("paslepta");
+
+    atnaujintiStatistika();
+}
+
+
+// ======================================
+// STATISTIKOS RODYMAS
+// ======================================
+
+function atnaujintiStatistika() {
+
+    document.getElementById("atliktuTestu").textContent =
+        statistika.atlikta;
+
+    document.getElementById("geriausiasRezultatas").textContent =
+        statistika.geriausias + " %";
+}
+
+
+// ======================================
+// STATISTIKOS IŠVALYMAS
+// ======================================
+
+function isvalytiStatistika() {
+
+    const patvirtinimas = confirm(
+        "Ar tikrai norite ištrinti visą statistiką ir klausimų istoriją?"
+    );
+
+    if (!patvirtinimas) {
+        return;
+    }
+
+    statistika = {
+        atlikta: 0,
+        geriausias: 0,
+        klausimuIstorija: {}
+    };
+
+    issaugotiStatistika();
+    atnaujintiStatistika();
+
+}
+
+
+// ======================================
+// PROGRAMOS PALEIDIMAS
+// ======================================
+
+ikeltiStatistika();
+atnaujintiStatistika();
+
+</script>
+
+</body>
+</html>
