@@ -127,7 +127,23 @@
 
         <div id="atsakymuSarasas"></div>
 
-        <button onclick="kitasKlausimas()">Toliau</button>
+    <div style="
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+         margin-top: 20px;
+    ">
+
+        <button onclick="ankstesnisKlausimas()"
+                style="background-color: #68758a;">
+            ← Atgal
+        </button>
+
+        <button onclick="kitasKlausimas()">
+            Toliau →
+        </button>
+
+    </div>
         <button onclick="uzbaigtiTesta()"
             style="background-color: #b83232;">
             Baigti testą
@@ -1933,6 +1949,10 @@ let statistika = {
 let testoKlausimai = [];
 let dabartinisKlausimas = 0;
 let pasirinktiAtsakymai = [];
+
+let testoAtsakymai = [];
+let pasirinktuVariantuIndeksai = [];
+
 let testoPabaigosLaikas = 0;
 let laikmacioIntervalas = null;
 
@@ -2146,6 +2166,9 @@ function pradetiTesta() {
     dabartinisKlausimas = 0;
     pasirinktiAtsakymai = [];
 
+    testoAtsakymai = [];
+    pasirinktuVariantuIndeksai = [];
+
     document.getElementById("pradziosEkranas").classList.add("paslepta");
     document.getElementById("rezultatuEkranas").classList.add("paslepta");
     document.getElementById("testoEkranas").classList.remove("paslepta");
@@ -2178,35 +2201,43 @@ function rodytiKlausima() {
 
     sarasas.innerHTML = "";
 
-    // Atsakymus sumaišome, bet išsaugome,
-    // kuris iš jų yra teisingas.
+    // Atsakymus sumaišome tik pirmą kartą.
 
-    let atsakymai = klausimas.atsakymai.map(function(tekstas, indeksas) {
-        return {
-            tekstas: tekstas,
-            teisingas: indeksas === klausimas.teisingas
-        };
-    });
+    if (!testoAtsakymai[dabartinisKlausimas]) {
 
-    atsakymai = sumaisyti(atsakymai);
+        let atsakymai = klausimas.atsakymai.map(function(tekstas, indeksas) {
+            return {
+                tekstas: tekstas,
+                teisingas: indeksas === klausimas.teisingas
+            };
+        });
+
+        testoAtsakymai[dabartinisKlausimas] = sumaisyti(atsakymai);
+    }
+
+    const atsakymai = testoAtsakymai[dabartinisKlausimas];
 
     atsakymai.forEach(function(atsakymas, indeksas) {
 
         sarasas.innerHTML += `
             <label class="answer">
                 <input type="radio" name="atsakymas"
-                    value="${atsakymas.teisingas ? 1 : 0}">
+                    value="${atsakymas.teisingas ? 1 : 0}"
+                    data-indeksas="${indeksas}">
                 ${String.fromCharCode(65 + indeksas)}. ${atsakymas.tekstas}
             </label>
         `;
     });
 
-    // Jei prie ankstesnio klausimo grįžtama,
-    // atkuriamas pasirinktas atsakymas.
+    // Atkuriame anksčiau pasirinktą variantą.
 
-    if (pasirinktiAtsakymai[dabartinisKlausimas] !== undefined) {
+    const issaugotasIndeksas =
+        pasirinktuVariantuIndeksai[dabartinisKlausimas];
+
+    if (issaugotasIndeksas !== undefined) {
+
         const pasirinkimas = sarasas.querySelector(
-            `input[value="${pasirinktiAtsakymai[dabartinisKlausimas]}"]`
+            `input[data-indeksas="${issaugotasIndeksas}"]`
         );
 
         if (pasirinkimas) {
@@ -2214,7 +2245,6 @@ function rodytiKlausima() {
         }
     }
 }
-
 
 // ======================================
 // KITAS KLAUSIMAS
@@ -2234,15 +2264,38 @@ function kitasKlausimas() {
     pasirinktiAtsakymai[dabartinisKlausimas] =
         Number(pasirinkimas.value);
 
+    pasirinktuVariantuIndeksai[dabartinisKlausimas] =
+        Number(pasirinkimas.dataset.indeksas);
+
     if (dabartinisKlausimas < testoKlausimai.length - 1) {
 
         dabartinisKlausimas++;
-
         rodytiKlausima();
 
     } else {
 
         uzbaigtiTesta();
+    }
+}
+function ankstesnisKlausimas() {
+
+    const pasirinkimas = document.querySelector(
+        'input[name="atsakymas"]:checked'
+    );
+
+    if (pasirinkimas) {
+
+        pasirinktiAtsakymai[dabartinisKlausimas] =
+            Number(pasirinkimas.value);
+
+        pasirinktuVariantuIndeksai[dabartinisKlausimas] =
+            Number(pasirinkimas.dataset.indeksas);
+    }
+
+    if (dabartinisKlausimas > 0) {
+
+        dabartinisKlausimas--;
+        rodytiKlausima();
     }
 }
 
